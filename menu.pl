@@ -1,0 +1,1 @@
+start :- writeln('Bienvenid@ a Madverse.'), writeln('Motor en construcción').
