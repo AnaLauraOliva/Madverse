@@ -76,7 +76,7 @@ show_num(N) :-
 
 print_ranking([], _).
 print_ranking([V-P|Rest], I) :-
-    format("    ~d. ~w", [I, P]),
+    format("    ~d. ~w: ", [I, P]),
     show_num(V),
     nl,
     I1 is I + 1,
@@ -107,14 +107,16 @@ main_menu :-
     nl,
     writeln('================ MENÚ PRINCIPAL ================'),
     show_active,
-    writeln(' 1. Crear un universo nuevo'),
-    writeln(' 2. Cargar un universo desde archivo'),
-    writeln(' 3. Guardar el universo activo en archivo'),
-    writeln(' 4. Cambiar de universo activo'),
-    writeln(' 5. Definir el esquema (propiedades, roles, grupos, relaciones)'),
-    writeln(' 6. Agregar o editar personajes'),
-    writeln(' 7. Hacer consultas'),
-    writeln(' 8. Ver el esquema del universo activo'),
+    writeln(' 1.  Crear un universo nuevo'),
+    writeln(' 2.  Cargar un universo desde archivo'),
+    writeln(' 3.  Guardar el universo activo en archivo'),
+    writeln(' 4.  Cambiar de universo activo'),
+    writeln(' 5.  Definir el esquema (propiedades, roles, grupos, relaciones)'),
+    writeln(' 6.  Agregar o editar personajes'),
+    writeln(' 7.  Hacer consultas'),
+    writeln(' 8.  Ver el esquema del universo activo'),
+    writeln(' 9.  Eliminar datos o elementos del esquema del universo activo.'),
+    writeln(' 10. Eliminar un universo (memoria y/o archivo)'),
     writeln(' 0. Salir'),
     read_option(Op),
     (   Op =:= 0
@@ -131,6 +133,8 @@ main_action(5) :- !, assurance(with_active(schema_menu)).
 main_action(6) :- !, assurance(with_active(characters_menu)).
 main_action(7) :- !, assurance(with_active(queries_menu)).
 main_action(8) :- !, assurance(with_active(show_schema)).
+main_action(9) :- !, assurance(with_active(delete_menu)).
+main_action(10):- !, assurance(delete_universe_menu).
 main_action(_) :- warning('Opción no válida').
 
 create_universe_menu :-
@@ -144,7 +148,7 @@ load_universe_menu :-
     show_list('Universos disponibles en disco', List),
     (   List == []
     ->  true
-    ;   read_id('Nombre del universo a cargar, U'),
+    ;   read_id('Nombre del universo a cargar', U),
         (   universe(U)
         ->  confirm('Ya está cargado; recargarlo descarta los cambios sin guardar. ¿Continuar?')
         ;   true
@@ -325,10 +329,10 @@ sheet_menu(U) :-
     require_character(U, C),
     format("~nFicha de ~w~n", [C]),
     forall(belongs_to(U, C, G), format("    Grupo: ~w~n", [G])),
-    forall(has_role(U, C, R), forma("   Rol: ~w~n", [R])),
+    forall(has_role(U, C, R), format("    Rol: ~w~n", [R])),
     forall(property(U, C, N, V),
             (   format("    ~w: ", [N]), show_num(V), nl)),
-    forall(relatated(U, T, C, O), format("   ~w con ~w~n", [T, O])).
+    forall(related(U, T, C, O), format("    ~w con ~w~n", [T, O])).
 
 list_menu(U) :- 
     characters(U, Cs),
@@ -378,7 +382,7 @@ total_query(U):-
     read_id('Propiedad numérica', Prop),
     require_numeric(U, Prop),
     total_group(U, G, Prop, Total),
-    format("Total de '~w' en '~w:'", [Prop, G]),
+    format("Total de '~w' en '~w': ", [Prop, G]),
     show_num(Total),
     nl.
 
@@ -452,4 +456,167 @@ relationship_query(U):-
     -> format("No hay relaciones '~w' entre ~w y ~w.~n", [Type, G1, G2])
     ;  forall(member(A-B, Pairs),
               format("  ~w (~w) -- ~w (~w)~n", [A, G1, B, G2]))
+    ).
+
+delete_menu(U):-
+    nl,
+    format("--- ELIMINAR en '~w' ---~n", [U]),
+    writeln('1.  Quitar un personaje de un grupo'),
+    writeln('2.  Quitar un rol a un personaje'),
+    writeln('3.  Quitar un valor concreto de una propiedad de un personaje'),
+    writeln('4.  Borrar todos los valores de una propiedad de un personaje'),
+    writeln('5.  Eliminar una relación entre dos personajes'),
+    writeln('6.  Eliminar un personaje completo'),
+    writeln('7.  Eliminar una propiedad del esquema'),
+    writeln('8.  Eliminar un rol del esquema'),
+    writeln('9.  Eliminar un grupo del esquema'),
+    writeln('10. Eliminar un tipo de relación del esquema'),
+    writeln('0.  Volver'),
+    read_option(Op),
+    (   Op =:= 0
+    -> true
+    ;  delete_action(Op, U),
+       delete_menu(U)
+    ).
+
+delete_action(1,U) :- !, assurance(remove_group_menu(U)).
+delete_action(2,U) :- !, assurance(remove_role_menu(U)).
+delete_action(3,U) :- !, assurance(remove_value_menu(U)).
+delete_action(4,U) :- !, assurance(remove_property_values_menu(U)).
+delete_action(5,U) :- !, assurance(delete_relationship_menu(U)).
+delete_action(6,U) :- !, assurance(remove_character_menu(U)).
+delete_action(7,U) :- !, assurance(delete_property_menu(U)).
+delete_action(8,U) :- !, assurance(delete_role_menu(U)).
+delete_action(9,U) :- !, assurance(delete_group_menu(U)).
+delete_action(10,U) :- !, assurance(delete_relationship_type_menu(U)).
+delete_action(_,_) :- warning('Opción no válida.').
+
+remove_group_menu(U) :- 
+    read_id('Personaje', C),
+    require_character(U, C),
+    findall(X, belongs_to(U, C, X), Gs),
+    show_list('Grupos de ese personaje', Gs),
+    read_id('Grupo del que se le quitará', G),
+    remove_belongs_to(U, C, G),
+    writeln('Personaje quitado del grupo').
+
+remove_role_menu(U):-
+    read_id('Personaje', C),
+    require_character(U, C),
+    findall(X, has_role(U, C, X), Rs),
+    show_list('Roles de ese personaje', Rs),
+    read_id('Rol que se le quitará', R),
+    remove_has_role(U, C, R),
+    writeln('Rol quitado.').
+
+remove_value_menu(U):-
+    read_id('Personaje', C),
+    require_character(U, C),
+    read_id('Propiedad', Name),
+    require_property(U, Name, Type),
+    findall(X, property(U, C, Name, X), Vs),
+    show_list('Valores actuales', Vs),
+    read_value(Type, Value),
+    remove_property_value(U, C, Name, Value),
+    writeln('Valor quitado.').
+
+delete_relationship_menu(U):-
+    findall(T, def_relationship(U, T), Ts),
+    show_list('Tipos de relación', Ts),
+    read_id('Tipo de relación', Type),
+    read_id('Primer personaje', A),
+    read_id('Segundo personaje', B),
+    remove_relationship(U, Type, A, B),
+    writeln('Relación eliminada.').
+
+delete_property_menu(U):-
+    findall(N, def_property(U, N, _), Ns),
+    show_list('Propiedades definidas', Ns),
+    read_id('Propiedad a eliminar', Name),
+    require_property(U, Name, _),
+    aggregate_all(count, property(U, _, Name, _), Many),
+    format(atom(Q),
+            "Se borrarán la propiedad y ~d valor(es) registrados. ¿Segur@?",
+            [Many]),
+    (   confirm(Q)
+    ->  remove_property(U, Name),
+        writeln('Propiedad eliminada.')
+    ;   writeln('Cancelado.')
+    ).
+
+delete_role_menu(U):-
+    roles(U, Rs),
+    show_list('Roles definidos', Rs),
+    read_id('Rol a eliminar', R),
+    require_role(U, R),
+    aggregate_all(count, has_role(U, _, R), Many),
+    format(atom(Q),
+           "Se borrarán el rol y ~d asignación(es) a personajes. ¿Segur@?",
+           [Many]),
+    ( confirm(Q)
+    -> remove_role(U, R),
+       writeln('Rol eliminado.')
+    ;  writeln('Cancelado.')
+    ).
+
+delete_group_menu(U):-
+    groups(U, Gs),
+    show_list('Grupos definidos', Gs),
+    read_id('Grupo a eliminar', G),
+    require_group(U, G),
+    aggregate_all(count, belongs_to(U, _, G), Many),
+    format(atom(Q),
+           "Se borrarán el grupo y ~d pertenencia(s); los personajes se conservan. ¿Segur@?",
+           [Many]),
+    (  confirm(Q)
+    -> remove_group(U, G),
+       writeln('Grupo eliminado.')
+    ;  writeln('Cancelado.')
+    ).
+
+delete_relationship_type_menu(U) :-
+    findall(T, def_relationship(U, T), Ts),
+    show_list('Tipos de relación', Ts),
+    read_id('Tipo de relación a eliminar', Type),
+    require_relationship(U, Type),
+    aggregate_all(count, relationship(U, Type, _, _), Many),
+    format(atom(Q),
+           "Se borrarán el tipo y ~d relación(es) registradas. ¿Segur@?",
+           [Many]),
+    (  confirm(Q)
+    -> remove_relationship_type(U, Type),
+       writeln('Tipo de relación eliminado.')
+    ;  writeln('Cancelado.')
+    ).
+
+delete_universe_menu :-
+    universes_on_disk(Disk),
+    findall(X, universe(X), Mem),
+    append(Disk, Mem, All0),
+    sort(All0, All),
+    show_list('Universos (en memoria o en disco)', All),
+    (   All == []
+    ->  true
+    ;   read_id('Universo a eliminar', U),
+        (  memberchk(U, All)
+        -> delete_universe_interactive(U, Disk)
+        ;  warning('Ese universo no existe.')
+        )
+    ).
+
+delete_universe_interactive(U, Disk) :-
+    (   universe(U)
+    ->  (  confirm('Se quitará de la memoria, con sus cambios sin guardar. ¿Continuar?')
+        -> discard_universe(U),
+           writeln('Universo descartado de la memoria.')
+        ;  writeln('Cancelado'), fail)
+    ; true
+    ),
+    (   memberchk(U, Disk)
+    ->  (  confirm('Su archivo en disco se borrará para siempre. ¿Borrarlo?')
+        -> delete_universe_file(U),
+           writeln('Archivo borrado.')
+        ;  writeln('El archivo se conserva; puedes cargarlo de nuevo.')
+        )
+    ;   true
     ).

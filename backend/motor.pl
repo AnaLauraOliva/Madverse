@@ -174,3 +174,70 @@ remove_character(U, C) :-
     retractall(property(U, C, _, _)), 
     retractall(relationship(U, _, C, _)), 
     retractall(relationship(U, _, _, C)).
+
+% Resto de eliminaciones de personaje
+
+remove_belongs_to(U, C, G):-
+    require_character(U, C),
+    require_group(U, G),
+    (   belongs_to(U, C, G)
+    ->  retract(belongs_to(U, C, G))
+    ;   warning('El personaje no pertenece a ese grupo.'), fail
+    ).
+
+remove_has_role(U, C, R):-
+    require_character(U, C),
+    require_role(U, R),
+    (   has_role(U, C, R)
+    ->  retract(has_role(U, C, R))
+    ;   warning('El personaje no tiene ese rol.'), fail
+    ).
+
+remove_property_value(U, C, Name, Value):-
+    require_character(U, C),
+    require_property(U, Name, _),
+    (   property(U, C, Name, Value)
+    ->  retract(property(U, C, Name, Value))
+    ;   warning('El personaje no tiene ese valor de propiedad.'), fail
+    ).
+
+remove_relationship(U, Type, A, B):-
+    require_relationship(U, Type),
+    require_character(U, A),
+    require_character(U, B),
+    (   relationship(U, Type, A, B)
+    ->  retract(relationship(U, Type, A, B))
+    ;   relationship(U, Type, B, A)
+    ->  retract(relationship(U, Type, B, A))
+    ;   warning('Esa relación no está registrada'), fail
+    ).
+
+% Eliminaciones del esquema
+remove_property(U, Name):-
+    require_property(U, Name, _),
+    retractall(property(U, _, Name, _)),
+    retractall(def_property(U, Name, _)).
+
+remove_role(U, R):-
+    require_role(U, R),
+    retractall(has_role(U, _, R)),
+    retractall(def_role(U, R, _)).
+
+remove_group(U, G):-
+    require_group(U, G),
+    retractall(belongs_to(U, _, G)),
+    retractall(def_group(U, G)).
+
+remove_relationship_type(U, T):-
+    require_relationship(U, T),
+    retractall(relationship(U, T, _, _)),
+    retractall(def_relationship(U, T)).
+
+% Descartar un universo de la memoria
+
+discard_universe(U):-
+    forget_universe(U),
+    (   active_universe(U)
+    ->  retractall(active_universe(_))
+    ; true
+    ).

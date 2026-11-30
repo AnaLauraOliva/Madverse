@@ -82,3 +82,12 @@ universes_on_disk(List) :-
         sort(L, List)
     ;   List = []
     ).
+
+% Borrar archivo de universo
+
+delete_universe_file(U) :-
+    universe_file(U, Path),
+    (   exists_file(Path)
+    ->  delete_file(Path)
+    ;   true
+    ).
