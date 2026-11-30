@@ -17,10 +17,10 @@ m_expect(Test, Esperado, Obtenido) :-
         fail
     ).
 
-must_fail(Goal) :-
+must_fail_ops(Goal) :-
     \+ call(Goal).
 
-clean_all :-
+clean_all_ops :-
     retractall(universe(_)),
     retractall(active_universe(_)),
     retractall(def_property(_, _, _)),
@@ -34,7 +34,7 @@ clean_all :-
     retractall(relationship(_, _, _, _)).
 
 setup_universe :-
-    clean_all,
+    clean_all_ops,
     create_universe(test_uni),
     activate(test_uni),
     define_group(test_uni, g1),
@@ -64,7 +64,7 @@ verify_create_universe_ok :-
     ).
 
 verify_create_universe_duplicate :-
-    (   must_fail(create_universe(test_uni))
+    (   must_fail_ops(create_universe(test_uni))
     ->  m_ok(create_universe_duplicate)
     ;   m_fail(create_universe_duplicate, 'debería fallar con duplicado')
     ).
@@ -82,7 +82,7 @@ verify_define_group_ok :-
     ).
 
 verify_define_group_duplicate :-
-    (   must_fail(define_group(test_uni, g1))
+    (   must_fail_ops(define_group(test_uni, g1))
     ->  m_ok(define_group_duplicate)
     ;   m_fail(define_group_duplicate, 'debería fallar con duplicado')
     ).
@@ -94,7 +94,7 @@ verify_define_role_ok :-
     ).
 
 verify_define_role_duplicate :-
-    (   must_fail(define_role(test_uni, cap, false))
+    (   must_fail_ops(define_role(test_uni, cap, false))
     ->  m_ok(define_role_duplicate)
     ;   m_fail(define_role_duplicate, 'debería fallar con duplicado')
     ).
@@ -106,7 +106,7 @@ verify_define_property_ok :-
     ).
 
 verify_define_property_duplicate :-
-    (   must_fail(define_property(test_uni, power, text))
+    (   must_fail_ops(define_property(test_uni, power, text))
     ->  m_ok(define_property_duplicate)
     ;   m_fail(define_property_duplicate, 'debería fallar con duplicado')
     ).
@@ -118,7 +118,7 @@ verify_define_relationship_ok :-
     ).
 
 verify_define_relationship_duplicate :-
-    (   must_fail(define_relationship(test_uni, enemy))
+    (   must_fail_ops(define_relationship(test_uni, enemy))
     ->  m_ok(define_relationship_duplicate)
     ;   m_fail(define_relationship_duplicate, 'debería fallar con duplicado')
     ).
@@ -130,7 +130,7 @@ verify_add_character_ok :-
     ).
 
 verify_add_character_duplicate :-
-    (   must_fail(add_character(test_uni, alice))
+    (   must_fail_ops(add_character(test_uni, alice))
     ->  m_ok(add_character_duplicate)
     ;   m_fail(add_character_duplicate, 'debería fallar con duplicado')
     ).
@@ -143,19 +143,19 @@ verify_assign_group_ok :-
     ).
 
 verify_assign_group_duplicate :-
-    (   must_fail(assign_group(test_uni, alice, g1))
+    (   must_fail_ops(assign_group(test_uni, alice, g1))
     ->  m_ok(assign_group_duplicate)
     ;   m_fail(assign_group_duplicate, 'debería fallar con duplicado')
     ).
 
 verify_assign_group_missing_group :-
-    (   must_fail(assign_group(test_uni, alice, no_group))
+    (   must_fail_ops(assign_group(test_uni, alice, no_group))
     ->  m_ok(assign_group_missing_group)
     ;   m_fail(assign_group_missing_group, 'debería fallar con grupo inexistente')
     ).
 
 verify_assign_group_missing_character :-
-    (   must_fail(assign_group(test_uni, no_char, g1))
+    (   must_fail_ops(assign_group(test_uni, no_char, g1))
     ->  m_ok(assign_group_missing_character)
     ;   m_fail(assign_group_missing_character, 'debería fallar con personaje inexistente')
     ).
@@ -168,7 +168,7 @@ verify_assign_role_ok :-
     ).
 
 verify_assign_role_missing_role :-
-    (   must_fail(assign_role(test_uni, bob, no_role))
+    (   must_fail_ops(assign_role(test_uni, bob, no_role))
     ->  m_ok(assign_role_missing_role)
     ;   m_fail(assign_role_missing_role, 'debería fallar con rol inexistente')
     ).
@@ -181,7 +181,7 @@ verify_add_property_value_numeric_ok :-
     ).
 
 verify_add_property_value_numeric_wrong_type :-
-    (   must_fail(add_property_value(test_uni, alice, power, "texto"))
+    (   must_fail_ops(add_property_value(test_uni, alice, power, "texto"))
     ->  m_ok(add_property_value_numeric_wrong_type)
     ;   m_fail(add_property_value_numeric_wrong_type, 'debería fallar texto en numérica')
     ).
@@ -194,19 +194,19 @@ verify_add_property_value_text_ok :-
     ).
 
 verify_add_property_value_text_wrong_type :-
-    (   must_fail(add_property_value(test_uni, bob, fruit, 42))
+    (   must_fail_ops(add_property_value(test_uni, bob, fruit, 42))
     ->  m_ok(add_property_value_text_wrong_type)
     ;   m_fail(add_property_value_text_wrong_type, 'debería fallar número en texto')
     ).
 
 verify_add_property_value_duplicate :-
-    (   must_fail(add_property_value(test_uni, alice, power, 100))
+    (   must_fail_ops(add_property_value(test_uni, alice, power, 100))
     ->  m_ok(add_property_value_duplicate)
     ;   m_fail(add_property_value_duplicate, 'debería fallar con valor duplicado')
     ).
 
 verify_add_property_value_undefined_property :-
-    (   must_fail(add_property_value(test_uni, alice, no_prop, 1))
+    (   must_fail_ops(add_property_value(test_uni, alice, no_prop, 1))
     ->  m_ok(add_property_value_undefined_property)
     ;   m_fail(add_property_value_undefined_property, 'debería fallar con propiedad inexistente')
     ).
@@ -227,25 +227,25 @@ verify_register_relationship_ok :-
     ).
 
 verify_register_relationship_self :-
-    (   must_fail(register_relationship(test_uni, enemy, alice, alice))
+    (   must_fail_ops(register_relationship(test_uni, enemy, alice, alice))
     ->  m_ok(register_relationship_self)
     ;   m_fail(register_relationship_self, 'debería fallar autorrelación')
     ).
 
 verify_register_relationship_duplicate :-
-    (   must_fail(register_relationship(test_uni, enemy, alice, bob))
+    (   must_fail_ops(register_relationship(test_uni, enemy, alice, bob))
     ->  m_ok(register_relationship_duplicate)
     ;   m_fail(register_relationship_duplicate, 'debería fallar duplicado directo')
     ).
 
 verify_register_relationship_duplicate_reverse :-
-    (   must_fail(register_relationship(test_uni, enemy, bob, alice))
+    (   must_fail_ops(register_relationship(test_uni, enemy, bob, alice))
     ->  m_ok(register_relationship_duplicate_reverse)
     ;   m_fail(register_relationship_duplicate_reverse, 'debería fallar duplicado reverso')
     ).
 
 verify_register_relationship_undefined :-
-    (   must_fail(register_relationship(test_uni, no_rel, alice, bob))
+    (   must_fail_ops(register_relationship(test_uni, no_rel, alice, bob))
     ->  m_ok(register_relationship_undefined)
     ;   m_fail(register_relationship_undefined, 'debería fallar tipo inexistente')
     ).
