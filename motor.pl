@@ -41,8 +41,7 @@ require_property(U, Name, Type) :- (def_property(U, Name, T) -> Type=T; format("
 require_numeric(U, Name) :- (require_property(U, Name, Type), (Type == number -> true); warning('Esa propiedad no es numérica.'), fail).
 
 % Operaciones sobre universos
-% Falta comprobar si existe pero no se ha cargado (se implementa con la persistencia)
-create_universe(U) :- (universe(U) -> warning('Ya hay un universo cargado con ese nombre.'), fail; assertz(universe(U))).
+create_universe(U) :- (universe(U) -> warning('Ya hay un universo cargado con ese nombre.'), fail; universe_file(U, Path), exists_file(Path) -> warning('Ya existe un archivo con ese nombre; cárgalo en vez de crearlo.'), fail; assertz(universe(U))).
 
 activate(U) :- retractall(active_universe(_)), assertz(active_universe(U)).
 
