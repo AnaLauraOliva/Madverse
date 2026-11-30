@@ -32,4 +32,4 @@ Cuando aparezca el aviso `?-`:
 ?- start.
 ```
 
-Para salir de Prolog, `halt.`
+Para salir del menú 0, para salir de Prolog, `halt.`
