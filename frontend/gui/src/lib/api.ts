@@ -61,10 +61,19 @@ export const api = {
   removeProperty: (u: string, name: string) =>
     request<ApiOk>(`/universes/${enc(u)}/schema/property/${enc(name)}`, { method: 'DELETE' }),
 
-  addRole: (u: string, name: string, principal: boolean) =>
-    request<ApiOk>(`/universes/${enc(u)}/schema/role`, { method: 'POST', body: { name, principal } }),
+  addRole: (u: string, name: string) =>
+    request<ApiOk>(`/universes/${enc(u)}/schema/role`, { method: 'POST', body: { name } }),
   removeRole: (u: string, name: string) =>
     request<ApiOk>(`/universes/${enc(u)}/schema/role/${enc(name)}`, { method: 'DELETE' }),
+  markPrincipal: (u: string, role: string, group: string) =>
+    request<ApiOk>(`/universes/${enc(u)}/schema/role/${enc(role)}/principal`, {
+      method: 'POST',
+      body: { group },
+    }),
+  unmarkPrincipal: (u: string, role: string, group: string) =>
+    request<ApiOk>(`/universes/${enc(u)}/schema/role/${enc(role)}/principal/${enc(group)}`, {
+      method: 'DELETE',
+    }),
 
   addGroup: (u: string, name: string) =>
     request<ApiOk>(`/universes/${enc(u)}/schema/group`, { method: 'POST', body: { name } }),

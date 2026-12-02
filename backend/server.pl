@@ -45,12 +45,6 @@ body_atom(Dict, Key, Atom) :-
     ;   Atom = ''
     ).
 
-body_bool(Dict, Key, Bool) :-
-    (   get_dict(Key, Dict, true)
-    ->  Bool = true
-    ;   Bool = false
-    ).
-
 value_for_type(number, Raw, Value) :-
     (   number(Raw)
     ->  Value = Raw
@@ -103,7 +97,12 @@ clean_message(Message, Clean) :-
 
 universe_state(U, Dict) :-
     findall(_{name: N, type: T}, def_property(U, N, T), Properties),
-    findall(_{name: R, principal: P}, def_role(U, R, P), Roles),
+    findall(_{name: R, principalGroups: PrincipalGroups},
+            (   def_role(U, R),
+                findall(G, is_principal(U, R, G), RawGroups),
+                sort(RawGroups, PrincipalGroups)
+            ),
+            Roles),
     findall(_{name: G}, def_group(U, G), Groups),
     findall(_{name: T}, def_relationship(U, T), RelationshipTypes),
     findall(Char, character_json(U, _, Char), Characters),
@@ -194,7 +193,7 @@ api_query(U, Type, Body, Result) :-
     ;   Type == roles
     ->  body_atom(Body, group, G),
         (   def_group(U, G)
-        ->  principal_roles(U, Principal),
+        ->  principal_roles(U, G, Principal),
             missing_roles(U, G, Missing),
             Result = _{principal: Principal, missing: Missing}
         ;   Result = error('El grupo no está definido.')
@@ -340,12 +339,29 @@ add_role_handler(Request, Name) :-
     normalize_name(Name, U),
     http_read_json_dict(Request, Body),
     body_atom(Body, name, Role),
-    body_bool(Body, principal, Principal),
     (   Role == ''
     ->  reply_error('El nombre del rol no puede estar vacío.')
-    ;   attempt(define_role(U, Role, Principal), Result),
+    ;   attempt(define_role(U, Role), Result),
         reply_result(Result)
     ).
+
+mark_principal_handler(Request, Name, Role) :-
+    normalize_name(Name, U),
+    normalize_name(Role, R),
+    http_read_json_dict(Request, Body),
+    body_atom(Body, group, Group),
+    (   Group == ''
+    ->  reply_error('Debes indicar un grupo.')
+    ;   attempt(define_mainity(U, R, Group), Result),
+        reply_result(Result)
+    ).
+
+unmark_principal_handler(_Request, Name, Role, Group) :-
+    normalize_name(Name, U),
+    normalize_name(Role, R),
+    normalize_name(Group, G),
+    attempt(remove_is_principal(U, R, G), Result),
+    reply_result(Result).
 
 remove_role_handler(_Request, Name, Role) :-
     normalize_name(Name, U),
@@ -598,6 +614,12 @@ api_route(delete, [Name, schema, property, Property], Request) :-
 
 api_route(post, [Name, schema, role], Request) :- !, add_role_handler(Request, Name).
 api_route(delete, [Name, schema, role, Role], Request) :- !, remove_role_handler(Request, Name, Role).
+api_route(post, [Name, schema, role, Role, principal], Request) :-
+    !,
+    mark_principal_handler(Request, Name, Role).
+api_route(delete, [Name, schema, role, Role, principal, Group], Request) :-
+    !,
+    unmark_principal_handler(Request, Name, Role, Group).
 
 api_route(post, [Name, schema, group], Request) :- !, add_group_handler(Request, Name).
 api_route(delete, [Name, schema, group, Group], Request) :-

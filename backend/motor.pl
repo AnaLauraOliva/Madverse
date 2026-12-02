@@ -3,7 +3,7 @@
 :- dynamic active_universe/1.  % active_universe(U)
 
 :- dynamic def_property/3.     % def_property(U, Name, Type)
-:- dynamic def_role/3.         % def_role(U, Name, Principal)
+:- dynamic def_role/2.         % def_role(U, Name)
 :- dynamic def_group/2.        % def_group(U, Name)
 :- dynamic def_relationship/2. % def_relationship(U, Type)
 
@@ -12,10 +12,11 @@
 :- dynamic has_role/3.         % has_role(U, P, Role)
 :- dynamic property/4.         % property(U, P, Name, Value)
 :- dynamic relationship/4.     % relationship(U, Type, P1, P2)
+:- dynamic is_principal/3.
 
 universe_table(universe, 1).
 universe_table(def_property, 3).
-universe_table(def_role, 3).
+universe_table(def_role, 2).
 universe_table(def_group, 2).
 universe_table(def_relationship, 2).
 universe_table(character, 2).
@@ -23,6 +24,7 @@ universe_table(belongs_to, 3).
 universe_table(has_role, 3).
 universe_table(property, 4).
 universe_table(relationship, 4).
+universe_table(is_principal, 3).
 
 % Avisos y comprobaciones
 
@@ -44,7 +46,7 @@ require_group(U, G) :-
     ).
 
 require_role(U, R) :- 
-    (   def_role(U, R, _) 
+    (   def_role(U, R) 
     ->  true
     ;   format(" [!] El rol '~w' no está definido.~n", [R]), 
     fail
@@ -92,10 +94,10 @@ define_property(U, Name, Type) :-
     ;   assertz(def_property(U, Name, Type))
     ).
 
-define_role(U, Role, Principal) :- 
-    (   def_role(U, Role, _) 
+define_role(U, Role) :- 
+    (   def_role(U, Role) 
     ->  warning('Ese rol ya está definido.'), fail
-    ;   assertz(def_role(U, Role, Principal))
+    ;   assertz(def_role(U, Role))
     ).
 
 define_group(U, G) :- 
@@ -110,6 +112,13 @@ define_relationship(U, Type) :-
     assertz(def_relationship(U, Type))
     ).
 
+define_mainity(U, R, G):-
+    require_group(U,G),
+    require_role(U, R),
+    (   is_principal(U, R, G)
+    ->  warning('El rol ya es principal para ese grupo.'), fail
+    ;   assertz(is_principal(U, R, G))
+    ).
 % Operaciones para agregar personajes y sus datos
 
 add_character(U, C) :- 
@@ -212,6 +221,13 @@ remove_relationship(U, Type, A, B):-
     ;   warning('Esa relación no está registrada'), fail
     ).
 
+remove_is_principal(U, R, G):-
+    require_group(U, G),
+    require_role(U, R),
+    (   is_principal(U, R, G)
+    ->  retract(is_principal(U, R, G))
+    ;   warning('El rol no es principal en ese grupo.'), fail
+    ).
 % Eliminaciones del esquema
 remove_property(U, Name):-
     require_property(U, Name, _),
@@ -221,11 +237,13 @@ remove_property(U, Name):-
 remove_role(U, R):-
     require_role(U, R),
     retractall(has_role(U, _, R)),
-    retractall(def_role(U, R, _)).
+    retractall(is_principal(U, R, _)),
+    retractall(def_role(U, R)).
 
 remove_group(U, G):-
     require_group(U, G),
     retractall(belongs_to(U, _, G)),
+    retractall(is_principal(U, _, G)),
     retractall(def_group(U, G)).
 
 remove_relationship_type(U, T):-

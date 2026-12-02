@@ -24,14 +24,15 @@ clean_all_ops :-
     retractall(universe(_)),
     retractall(active_universe(_)),
     retractall(def_property(_, _, _)),
-    retractall(def_role(_, _, _)),
+    retractall(def_role(_, _)),
     retractall(def_group(_, _)),
     retractall(def_relationship(_, _)),
     retractall(character(_, _)),
     retractall(belongs_to(_, _, _)),
     retractall(has_role(_, _, _)),
     retractall(property(_, _, _, _)),
-    retractall(relationship(_, _, _, _)).
+    retractall(relationship(_, _, _, _)),
+    retractall(is_principal(_, _, _)).
 
 setup_universe :-
     clean_all_ops,
@@ -39,8 +40,9 @@ setup_universe :-
     activate(test_uni),
     define_group(test_uni, g1),
     define_group(test_uni, g2),
-    define_role(test_uni, cap, true),
-    define_role(test_uni, sword, true),
+    define_role(test_uni, cap),
+    define_role(test_uni, sword),
+    define_mainity(test_uni, cap, g1),
     define_property(test_uni, power, number),
     define_property(test_uni, fruit, text),
     define_relationship(test_uni, enemy),
@@ -88,15 +90,34 @@ verify_define_group_duplicate :-
     ).
 
 verify_define_role_ok :-
-    (   def_role(test_uni, cap, true)
+    (   def_role(test_uni, cap)
     ->  m_ok(define_role_ok)
     ;   m_fail(define_role_ok, 'cap no fue definido')
     ).
 
 verify_define_role_duplicate :-
-    (   must_fail_ops(define_role(test_uni, cap, false))
+    (   must_fail_ops(define_role(test_uni, cap))
     ->  m_ok(define_role_duplicate)
     ;   m_fail(define_role_duplicate, 'debería fallar con duplicado')
+    ).
+
+verify_define_mainity_ok :-
+    (   is_principal(test_uni, cap, g1)
+    ->  m_ok(define_mainity_ok)
+    ;   m_fail(define_mainity_ok, 'cap no quedó como principal de g1')
+    ).
+
+verify_define_mainity_duplicate :-
+    (   must_fail_ops(define_mainity(test_uni, cap, g1))
+    ->  m_ok(define_mainity_duplicate)
+    ;   m_fail(define_mainity_duplicate, 'debería fallar con duplicado')
+    ).
+
+verify_remove_mainity :-
+    (   remove_is_principal(test_uni, cap, g1),
+        \+ is_principal(test_uni, cap, g1)
+    ->  m_ok(remove_mainity)
+    ;   m_fail(remove_mainity, 'no se quitó la principalidad')
     ).
 
 verify_define_property_ok :-
@@ -287,6 +308,9 @@ run_motor_ops_tests :-
                                verify_define_group_duplicate,
                                verify_define_role_ok,
                                verify_define_role_duplicate,
+                               verify_define_mainity_ok,
+                               verify_define_mainity_duplicate,
+                               verify_remove_mainity,
                                verify_define_property_ok,
                                verify_define_property_duplicate,
                                verify_define_relationship_ok,
@@ -315,8 +339,8 @@ run_motor_ops_tests :-
               call(Nombre) ),
             Pasados),
     length(Pasados, NPasados),
-    (   NPasados =:= 33
-    ->  format("~nResultado: ~w/33 tests pasaron.~n", [NPasados])
-    ;   format("~nResultado: ~w/33 tests pasaron.~n", [NPasados]),
+    (   NPasados =:= 36
+    ->  format("~nResultado: ~w/36 tests pasaron.~n", [NPasados])
+    ;   format("~nResultado: ~w/36 tests pasaron.~n", [NPasados]),
         fail
     ).

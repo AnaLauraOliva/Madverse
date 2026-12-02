@@ -252,14 +252,18 @@ export default function CharactersTab({ state, selected, onSelect, actions, busy
                 ) : (
                   character.roles.map((role) => {
                     const definition = state.roles.find((item) => item.name === role.name)
+                    const principalHere =
+                      definition?.principalGroups.some((group) =>
+                        character.groups.some((item) => item.name === group),
+                      ) ?? false
                     return (
                       <Badge
                         key={role.name}
-                        tone={definition?.principal ? 'amber' : 'magenta'}
+                        tone={principalHere ? 'amber' : 'magenta'}
                         onRemove={() => actions.unassignRole(character.name, role.name)}
                         removeLabel={`Quitar rol ${pretty(role.name)}`}
                       >
-                        {definition?.principal && <IconStar className="h-2.5 w-2.5 shrink-0" />}
+                        {principalHere && <IconStar className="h-2.5 w-2.5 shrink-0" />}
                         {pretty(role.name)}
                       </Badge>
                     )
@@ -458,12 +462,17 @@ function CharacterRow({
         ))}
         {character.roles.map((role) => {
           const definition = roles.find((item) => item.name === role.name)
+          const principalHere =
+            definition?.principalGroups.some((group) =>
+              character.groups.some((item) => item.name === group),
+            ) ?? false
           return (
             <Badge
               key={`r-${role.name}`}
-              tone={definition?.principal ? 'amber' : 'magenta'}
+              tone={principalHere ? 'amber' : 'magenta'}
               className="!px-2 !py-0.5 !text-[10px]"
             >
+              {principalHere && <IconStar className="h-2.5 w-2.5 shrink-0" />}
               {pretty(role.name)}
             </Badge>
           )

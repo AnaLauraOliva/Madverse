@@ -8,8 +8,12 @@ groups(U, List) :-
     sort(L,List).
 
 roles(U, List) :- 
-    findall(R, def_role(U, R, _), L), 
+    findall(R, def_role(U, R), L), 
     sort(L,List).
+
+groups_where_is_principal(U, R, List) :-
+    findall(G, is_principal(U, R, G), L),
+    sort(L, List).
 
 members(U, G, Members) :-
     findall(M, belongs_to(U, M, G), L),
@@ -35,8 +39,8 @@ shared_values(U, C1, C2, Prop, Values):-
 
 % Roles principales cubiertos
 
-principal_roles(U, Rs) :- 
-    findall(R, def_role(U, R, true), L), 
+principal_roles(U, G, Rs) :- 
+    findall(R, is_principal(U, R, G), L), 
     sort(L, Rs).
 
 role_covered(U, G, R) :- 
@@ -45,7 +49,7 @@ role_covered(U, G, R) :-
     !.
 
 missing_roles(U, G, Missings) :- 
-    principal_roles(U, Rs),
+    principal_roles(U, G, Rs),
     findall(R, (member(R, Rs), \+ role_covered(U, G, R)), L), 
     sort(L, Missings).
 

@@ -29,6 +29,7 @@ load_test_data :-
     retractall(has_role(one_piece, _, _)),
     retractall(property(one_piece, _, _, _)),
     retractall(relationship(one_piece, _, _, _)),
+    retractall(is_principal(one_piece, _, _)),
 
     % Universo
     assertz(universe(one_piece)),
@@ -38,11 +39,17 @@ load_test_data :-
     assertz(def_group(one_piece, marina)),
     assertz(def_property(one_piece, recompensa, numerica)),
     assertz(def_property(one_piece, tipo_fruta, texto)),
-    assertz(def_role(one_piece, capitan, true)),
-    assertz(def_role(one_piece, espadachin, true)),
-    assertz(def_role(one_piece, cocinero, true)),
+    assertz(def_role(one_piece, capitan)),
+    assertz(def_role(one_piece, espadachin)),
+    assertz(def_role(one_piece, cocinero)),
     assertz(def_relationship(one_piece, enemigo)),
     assertz(def_relationship(one_piece, aliado)),
+
+    % Roles principales por grupo
+    assertz(is_principal(one_piece, capitan, sombrero_de_paja)),
+    assertz(is_principal(one_piece, espadachin, sombrero_de_paja)),
+    assertz(is_principal(one_piece, cocinero, sombrero_de_paja)),
+    assertz(is_principal(one_piece, capitan, marina)),
 
     % Personajes
     assertz(character(one_piece, luffy)),
@@ -133,11 +140,19 @@ verify_role_not_covered :-
 
 verify_missing_roles_all :-
     missing_roles(one_piece, marina, M),
-    q_expect(missing_roles_marina, [capitan, cocinero, espadachin], M).
+    q_expect(missing_roles_marina, [capitan], M).
 
 verify_missing_roles_none :-
     missing_roles(one_piece, sombrero_de_paja, M),
     q_expect(missing_roles_sombrero, [], M).
+
+verify_principal_roles_group :-
+    principal_roles(one_piece, sombrero_de_paja, R),
+    q_expect(principal_roles_sombrero, [capitan, cocinero, espadachin], R).
+
+verify_groups_where_principal :-
+    groups_where_is_principal(one_piece, capitan, Gs),
+    q_expect(groups_where_capitan, [marina, sombrero_de_paja], Gs).
 
 verify_ranking_desc :-
     ranking(one_piece, recompensa, R),
@@ -206,6 +221,8 @@ run_query_tests :-
                                verify_role_not_covered,
                                verify_missing_roles_all,
                                verify_missing_roles_none,
+                               verify_principal_roles_group,
+                               verify_groups_where_principal,
                                verify_ranking_desc,
                                verify_ranking_asc,
                                verify_members_with_value,
@@ -217,8 +234,8 @@ run_query_tests :-
               call(Nombre) ),
             Pasados),
     length(Pasados, NPasados),
-    (   NPasados =:= 22
-    ->  format("~nResultado: ~w/22 tests pasaron.~n", [NPasados])
-    ;   format("~nResultado: ~w/22 tests pasaron.~n", [NPasados]),
+    (   NPasados =:= 24
+    ->  format("~nResultado: ~w/24 tests pasaron.~n", [NPasados])
+    ;   format("~nResultado: ~w/24 tests pasaron.~n", [NPasados]),
         fail
     ).

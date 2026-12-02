@@ -184,6 +184,7 @@ schema_menu(U) :-
     writeln(' 2. Definir un rol'),
     writeln(' 3. Definir un grupo'),
     writeln(' 4. Definir un tipo de relación'),
+    writeln(' 5. Hacer principal un rol en un grupo'),
     writeln(' 0. Volver'),
     read_option(Op),
     (   Op =:= 0
@@ -196,6 +197,7 @@ schema_action(1, U) :- !, assurance(def_property_menu(U)).
 schema_action(2, U) :- !, assurance(def_role_menu(U)).
 schema_action(3, U) :- !, assurance(def_group_menu(U)).
 schema_action(4, U) :- !, assurance(def_relationship_menu(U)).
+schema_action(5, U) :- !, assurance(define_mainity_menu(U)).
 schema_action(_, _) :- warning('Opción no válida.').
 
 def_property_menu(U):-
@@ -206,12 +208,18 @@ def_property_menu(U):-
 
 def_role_menu(U):-
     read_id('Nombre del rol', Role),
-    (   confirm('¿Es un rol principal?')
-    ->  Principal = true
-    ;   Principal = false
-    ),
-    define_role(U, Role, Principal),
+    define_role(U, Role),
     writeln('Rol definido.').
+
+define_mainity_menu(U):-
+    roles(U, Rs),
+    show_list('Roles definidos', Rs),
+    read_id('Nombre del rol', R),
+    groups(U, Gs),
+    show_list('Grupos definidos', Gs),
+    read_id('Nombre del grupo', G),
+    define_mainity(U, R, G),
+    writeln('Rol marcado como principal en el grupo.').
 
 def_group_menu(U) :-
     read_id('Nombre del grupo', Group),
@@ -229,9 +237,11 @@ show_schema(U) :-
     writeln('Propiedades:'),
     forall(def_property(U, N, T), format("  - ~w (~w)~n", [N, T])),
     writeln('Roles (* = principal):'),
-    forall(def_role(U, R, Pr),
-            (   Pr == true
-            ->  format("    * ~w~n", [R])
+    forall(def_role(U, R),
+            (   groups_where_is_principal(U, R, List),
+                List \== []
+            ->  atomic_list_concat(List, ', ', Text),
+                format("    * ~w [~w]~n", [R, Text])
             ;   format("    - ~w~n", [R])
             )),
     groups(U, Gs),
@@ -406,9 +416,9 @@ roles_query(U):-
     show_list('Grupos definidos', Gs),
     read_id('Grupo', G),
     require_group(U, G),
-    principal_roles(U, Principals),
+    principal_roles(U, G, Principals),
     (   Principals == []
-    ->  writeln('Este universo no tiene roles principales definidos.')
+    ->  writeln('Este grupo no tiene roles principales definidos.')
     ;   missing_roles(U, G, Missings),
         (   Missings == []
         ->  writeln('Sí: todos los roles principales están cubiertos.')
@@ -471,6 +481,7 @@ delete_menu(U):-
     writeln('8.  Eliminar un rol del esquema'),
     writeln('9.  Eliminar un grupo del esquema'),
     writeln('10. Eliminar un tipo de relación del esquema'),
+    writeln('11. Remover principalidad de un rol en un grupo'),
     writeln('0.  Volver'),
     read_option(Op),
     (   Op =:= 0
@@ -489,6 +500,7 @@ delete_action(7,U) :- !, assurance(delete_property_menu(U)).
 delete_action(8,U) :- !, assurance(delete_role_menu(U)).
 delete_action(9,U) :- !, assurance(delete_group_menu(U)).
 delete_action(10,U) :- !, assurance(delete_relationship_type_menu(U)).
+delete_action(11,U) :- !, assurance(remove_mainity_menu(U)).
 delete_action(_,_) :- warning('Opción no válida.').
 
 remove_group_menu(U) :- 
@@ -499,6 +511,15 @@ remove_group_menu(U) :-
     read_id('Grupo del que se le quitará', G),
     remove_belongs_to(U, C, G),
     writeln('Personaje quitado del grupo').
+
+remove_mainity_menu(U):-
+    read_id('Grupo', G),
+    require_group(U, G),
+    findall(X, is_principal(U, X, G), Rs),
+    show_list('Roles principales del grupo', Rs),
+    read_id('Rol que dejará de ser principal', R),
+    remove_is_principal(U, R, G),
+    writeln('Principalidad removida').
 
 remove_role_menu(U):-
     read_id('Personaje', C),

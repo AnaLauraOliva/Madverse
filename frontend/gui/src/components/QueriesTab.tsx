@@ -1,4 +1,4 @@
-import { useState } from 'react'
+import { useCallback, useEffect, useRef, useState } from 'react'
 import type {
   BelongsResult,
   ConflictsResult,
@@ -21,21 +21,36 @@ function useQuery<T>(runQuery: RunQuery) {
   const [data, setData] = useState<T | null>(null)
   const [error, setError] = useState('')
   const [loading, setLoading] = useState(false)
+  const runId = useRef(0)
 
   const run = async (payload: QueryPayload) => {
+    const id = ++runId.current
     setLoading(true)
     setError('')
     try {
-      setData((await runQuery(payload)) as T)
+      const result = (await runQuery(payload)) as T
+      if (runId.current === id) setData(result)
     } catch (err) {
-      setData(null)
-      setError(err instanceof Error ? err.message : 'Error inesperado.')
+      if (runId.current === id) {
+        setData(null)
+        setError(err instanceof Error ? err.message : 'Error inesperado.')
+      }
     } finally {
-      setLoading(false)
+      if (runId.current === id) setLoading(false)
     }
   }
 
-  return { data, error, loading, run }
+  // Descarta la respuesta actual (y cualquier petición en vuelo) cuando las
+  // entradas de la consulta cambian, para no mostrar un resultado obsoleto
+  // con los nombres nuevos.
+  const reset = useCallback(() => {
+    runId.current += 1
+    setData(null)
+    setError('')
+    setLoading(false)
+  }, [])
+
+  return { data, error, loading, run, reset }
 }
 
 function pick(value: string, options: string[]): string {
@@ -98,9 +113,13 @@ function BelongsQuery({ state, query, busy }: QueryCardProps) {
   const groups = state.groups.map((item) => item.name)
   const [character, setCharacter] = useState('')
   const [group, setGroup] = useState('')
-  const { data, error, loading, run } = useQuery<BelongsResult>(query)
+  const { data, error, loading, run, reset } = useQuery<BelongsResult>(query)
   const characterValue = pick(character, characters)
   const groupValue = pick(group, groups)
+
+  useEffect(() => {
+    reset()
+  }, [reset, characterValue, groupValue])
 
   return (
     <Panel title="1 · Pertenencia" accent="cyan">
@@ -150,9 +169,13 @@ function TotalQuery({ state, query, busy }: QueryCardProps) {
   const numeric = state.properties.filter((item) => item.type === 'number').map((item) => item.name)
   const [group, setGroup] = useState('')
   const [property, setProperty] = useState('')
-  const { data, error, loading, run } = useQuery<TotalResult>(query)
+  const { data, error, loading, run, reset } = useQuery<TotalResult>(query)
   const groupValue = pick(group, groups)
   const propertyValue = pick(property, numeric)
+
+  useEffect(() => {
+    reset()
+  }, [reset, groupValue, propertyValue])
 
   return (
     <Panel title="2 · Total de un grupo" accent="violet">
@@ -202,10 +225,14 @@ function SharedQuery({ state, query, busy }: QueryCardProps) {
   const [a, setA] = useState('')
   const [b, setB] = useState('')
   const [property, setProperty] = useState('')
-  const { data, error, loading, run } = useQuery<SharedResult>(query)
+  const { data, error, loading, run, reset } = useQuery<SharedResult>(query)
   const aValue = pick(a, characters)
   const bValue = pick(b, characters.filter((name) => name !== aValue))
   const propertyValue = pick(property, properties)
+
+  useEffect(() => {
+    reset()
+  }, [reset, aValue, bValue, propertyValue])
 
   return (
     <Panel title="3 · Valores compartidos" accent="magenta">
@@ -271,8 +298,12 @@ function SharedQuery({ state, query, busy }: QueryCardProps) {
 function RolesQuery({ state, query, busy }: QueryCardProps) {
   const groups = state.groups.map((item) => item.name)
   const [group, setGroup] = useState('')
-  const { data, error, loading, run } = useQuery<RolesResult>(query)
+  const { data, error, loading, run, reset } = useQuery<RolesResult>(query)
   const groupValue = pick(group, groups)
+
+  useEffect(() => {
+    reset()
+  }, [reset, groupValue])
 
   return (
     <Panel title="4 · Roles principales" accent="amber">
@@ -299,7 +330,7 @@ function RolesQuery({ state, query, busy }: QueryCardProps) {
       {error && <QueryError message={error} />}
       {data &&
         (data.principal.length === 0 ? (
-          <p className="mt-4 text-sm text-slate-400">Este universo no tiene roles principales definidos.</p>
+          <p className="mt-4 text-sm text-slate-400">Este grupo no tiene roles principales definidos.</p>
         ) : data.missing.length === 0 ? (
           <p className="mt-4 text-sm font-medium text-lime-300">Todos los roles principales están cubiertos.</p>
         ) : (
@@ -321,9 +352,13 @@ function RolesQuery({ state, query, busy }: QueryCardProps) {
 function RankingQuery({ state, query, busy, className = '' }: QueryCardProps & { className?: string }) {
   const numeric = state.properties.filter((item) => item.type === 'number').map((item) => item.name)
   const [property, setProperty] = useState('')
-  const { data, error, loading, run } = useQuery<RankingResult>(query)
+  const { data, error, loading, run, reset } = useQuery<RankingResult>(query)
   const propertyValue = pick(property, numeric)
   const max = data ? Math.max(...data.ranking.map((entry) => entry.value), 1) : 1
+
+  useEffect(() => {
+    reset()
+  }, [reset, propertyValue])
 
   return (
     <Panel title="5 · Ranking" accent="violet" className={className}>
@@ -391,13 +426,17 @@ function CountQuery({ state, query, busy }: QueryCardProps) {
   const [group, setGroup] = useState('')
   const [property, setProperty] = useState('')
   const [value, setValue] = useState('')
-  const { data, error, loading, run } = useQuery<CountResult>(query)
+  const { data, error, loading, run, reset } = useQuery<CountResult>(query)
   const groupValue = pick(group, groups)
   const propertyValue = pick(
     property,
     properties.map((item) => item.name),
   )
   const definition = properties.find((item) => item.name === propertyValue)
+
+  useEffect(() => {
+    reset()
+  }, [reset, groupValue, propertyValue, value])
 
   const submit = () => {
     if (!groupValue || !propertyValue || !value.trim()) return
@@ -474,10 +513,14 @@ function ConflictsQuery({ state, query, busy }: QueryCardProps) {
   const [type, setType] = useState('')
   const [groupA, setGroupA] = useState('')
   const [groupB, setGroupB] = useState('')
-  const { data, error, loading, run } = useQuery<ConflictsResult>(query)
+  const { data, error, loading, run, reset } = useQuery<ConflictsResult>(query)
   const typeValue = pick(type, types)
   const groupAValue = pick(groupA, groups)
   const groupBValue = pick(groupB, groups)
+
+  useEffect(() => {
+    reset()
+  }, [reset, typeValue, groupAValue, groupBValue])
 
   return (
     <Panel title="7 · Conflictos entre grupos" accent="magenta">

@@ -155,10 +155,20 @@ export default function App() {
     removeProperty: (name: string) => {
       void withActive((universe) => api.removeProperty(universe, name), 'Propiedad eliminada.')
     },
-    addRole: (name: string, principal: boolean) =>
-      withActive((universe) => api.addRole(universe, name, principal), 'Rol añadido.'),
+    addRole: (name: string) => withActive((universe) => api.addRole(universe, name), 'Rol añadido.'),
     removeRole: (name: string) => {
       void withActive((universe) => api.removeRole(universe, name), 'Rol eliminado.')
+    },
+    markPrincipal: (role: string, group: string) =>
+      withActive(
+        (universe) => api.markPrincipal(universe, role, group),
+        'Rol marcado como principal en el grupo.',
+      ),
+    unmarkPrincipal: (role: string, group: string) => {
+      void withActive(
+        (universe) => api.unmarkPrincipal(universe, role, group),
+        'Principalidad quitada.',
+      )
     },
     addGroup: (name: string) => withActive((universe) => api.addGroup(universe, name), 'Grupo añadido.'),
     removeGroup: (name: string) => {

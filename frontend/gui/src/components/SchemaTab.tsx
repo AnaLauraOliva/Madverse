@@ -17,8 +17,10 @@ import {
 export interface SchemaActions {
   addProperty: (name: string, type: PropertyType) => Promise<boolean>
   removeProperty: (name: string) => void
-  addRole: (name: string, principal: boolean) => Promise<boolean>
+  addRole: (name: string) => Promise<boolean>
   removeRole: (name: string) => void
+  markPrincipal: (role: string, group: string) => Promise<boolean>
+  unmarkPrincipal: (role: string, group: string) => void
   addGroup: (name: string) => Promise<boolean>
   removeGroup: (name: string) => void
   addRelationshipType: (name: string) => Promise<boolean>
@@ -37,7 +39,8 @@ export default function SchemaTab({
   const [propertyName, setPropertyName] = useState('')
   const [propertyType, setPropertyType] = useState<PropertyType>('number')
   const [roleName, setRoleName] = useState('')
-  const [principal, setPrincipal] = useState(false)
+  const [principalRole, setPrincipalRole] = useState('')
+  const [principalGroup, setPrincipalGroup] = useState('')
   const [groupName, setGroupName] = useState('')
   const [relationshipName, setRelationshipName] = useState('')
 
@@ -50,9 +53,15 @@ export default function SchemaTab({
   const submitRole = async (event: FormEvent) => {
     event.preventDefault()
     if (!roleName.trim()) return
-    if (await actions.addRole(roleName.trim(), principal)) {
-      setRoleName('')
-      setPrincipal(false)
+    if (await actions.addRole(roleName.trim())) setRoleName('')
+  }
+
+  const submitPrincipal = async (event: FormEvent) => {
+    event.preventDefault()
+    if (!principalRole || !principalGroup) return
+    if (await actions.markPrincipal(principalRole, principalGroup)) {
+      setPrincipalRole('')
+      setPrincipalGroup('')
     }
   }
 
@@ -67,6 +76,10 @@ export default function SchemaTab({
     if (!relationshipName.trim()) return
     if (await actions.addRelationshipType(relationshipName.trim())) setRelationshipName('')
   }
+
+  const principalRoles = state.roles.filter((role) => role.principalGroups.length > 0)
+  const selectedRole = state.roles.find((role) => role.name === principalRole)
+  const alreadyPrincipal = selectedRole?.principalGroups.includes(principalGroup) ?? false
 
   return (
     <div className="grid gap-6 lg:grid-cols-2">
@@ -135,7 +148,7 @@ export default function SchemaTab({
             state.roles.map((role) => (
               <Badge
                 key={role.name}
-                tone={role.principal ? 'amber' : 'magenta'}
+                tone={role.principalGroups.length > 0 ? 'amber' : 'magenta'}
                 onRemove={() => {
                   if (window.confirm(`¿Eliminar el rol "${pretty(role.name)}" y sus asignaciones?`)) {
                     actions.removeRole(role.name)
@@ -143,7 +156,7 @@ export default function SchemaTab({
                 }}
                 removeLabel={`Eliminar ${pretty(role.name)}`}
               >
-                {role.principal && <IconStar className="h-3 w-3 shrink-0" />}
+                {role.principalGroups.length > 0 && <IconStar className="h-3 w-3 shrink-0" />}
                 {pretty(role.name)}
               </Badge>
             ))
@@ -151,8 +164,30 @@ export default function SchemaTab({
         </div>
         <p className="mt-3 text-[11px] text-slate-500">
           <IconStar className="mr-1 inline h-2.5 w-2.5 text-amber-300" />
-          rol principal
+          rol principal en al menos un grupo
         </p>
+
+        {principalRoles.length > 0 && (
+          <div className="mt-3 space-y-1.5 rounded-lg border border-slate-800/70 bg-slate-950/40 p-3">
+            {principalRoles.map((role) => (
+              <div key={role.name} className="flex flex-wrap items-center gap-1.5 text-xs">
+                <span className="text-slate-300">{pretty(role.name)}</span>
+                <span className="text-slate-500">principal en</span>
+                {role.principalGroups.map((group) => (
+                  <Badge
+                    key={group}
+                    tone="amber"
+                    className="!px-2 !py-0.5 !text-[10px]"
+                    onRemove={() => actions.unmarkPrincipal(role.name, group)}
+                    removeLabel={`Quitar principalidad de ${pretty(role.name)} en ${pretty(group)}`}
+                  >
+                    {pretty(group)}
+                  </Badge>
+                ))}
+              </div>
+            ))}
+          </div>
+        )}
 
         <form onSubmit={submitRole} className="mt-5 space-y-3">
           <Field label="Nombre">
@@ -162,19 +197,59 @@ export default function SchemaTab({
               placeholder="ej.: capitán"
             />
           </Field>
-          <label className="flex cursor-pointer items-center gap-2 text-sm text-slate-300">
-            <input
-              type="checkbox"
-              checked={principal}
-              onChange={(event) => setPrincipal(event.target.checked)}
-              className="h-4 w-4 rounded border-slate-600 bg-slate-900 accent-fuchsia-400"
-            />
-            Es un rol principal
-          </label>
           <Button tone="magenta" type="submit" disabled={busy || !roleName.trim()}>
             <IconPlus className="h-3.5 w-3.5" />
             Añadir rol
           </Button>
+        </form>
+
+        <form onSubmit={submitPrincipal} className="mt-5 border-t border-slate-800/60 pt-4">
+          <p className="label mb-2">Marcar rol principal en un grupo</p>
+          <div className="grid gap-2 sm:grid-cols-2">
+            <Field label="Rol">
+              <Select
+                value={principalRole}
+                onChange={(event) => setPrincipalRole(event.target.value)}
+                disabled={state.roles.length === 0}
+              >
+                <option value="">Elige un rol…</option>
+                {state.roles.map((role) => (
+                  <option key={role.name} value={role.name}>
+                    {pretty(role.name)}
+                  </option>
+                ))}
+              </Select>
+            </Field>
+            <Field label="Grupo">
+              <Select
+                value={principalGroup}
+                onChange={(event) => setPrincipalGroup(event.target.value)}
+                disabled={state.groups.length === 0}
+              >
+                <option value="">Elige un grupo…</option>
+                {state.groups.map((group) => (
+                  <option key={group.name} value={group.name}>
+                    {pretty(group.name)}
+                  </option>
+                ))}
+              </Select>
+            </Field>
+          </div>
+          {alreadyPrincipal ? (
+            <p className="mt-2 text-xs text-amber-300">
+              Ese rol ya es principal en ese grupo.
+            </p>
+          ) : (
+            <Button
+              tone="amber"
+              type="submit"
+              className="mt-3"
+              disabled={busy || !principalRole || !principalGroup}
+            >
+              <IconStar className="h-3.5 w-3.5" />
+              Marcar principal
+            </Button>
+          )}
         </form>
       </Panel>
 

@@ -11,7 +11,8 @@ export interface PropertyDef extends Named {
 }
 
 export interface RoleDef extends Named {
-  principal: boolean
+  /** Grupos en los que este rol es principal (obligatorio). */
+  principalGroups: string[]
 }
 
 export interface CharacterProperty extends Named {

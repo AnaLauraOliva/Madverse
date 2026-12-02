@@ -25,14 +25,15 @@ clean_all :-
     retractall(universe(_)),
     retractall(active_universe(_)),
     retractall(def_property(_, _, _)),
-    retractall(def_role(_, _, _)),
+    retractall(def_role(_, _)),
     retractall(def_group(_, _)),
     retractall(def_relationship(_, _)),
     retractall(character(_, _)),
     retractall(belongs_to(_, _, _)),
     retractall(has_role(_, _, _)),
     retractall(property(_, _, _, _)),
-    retractall(relationship(_, _, _, _)).
+    retractall(relationship(_, _, _, _)),
+    retractall(is_principal(_, _, _)).
 
 clean_file(U) :-
     universe_file(U, Ruta),
@@ -49,8 +50,9 @@ setup_persist_universe :-
     activate(test_persist),
     define_group(test_persist, g1),
     define_group(test_persist, g2),
-    define_role(test_persist, cap, true),
-    define_role(test_persist, sword, true),
+    define_role(test_persist, cap),
+    define_role(test_persist, sword),
+    define_mainity(test_persist, cap, g1),
     define_property(test_persist, power, number),
     define_property(test_persist, fruit, text),
     define_relationship(test_persist, enemy),
@@ -180,7 +182,8 @@ verify_load_preserves_schema :-
     clean_all,
     load_universe(test_persist),
     (   def_group(test_persist, g1),
-        def_role(test_persist, cap, true),
+        def_role(test_persist, cap),
+        is_principal(test_persist, cap, g1),
         def_property(test_persist, power, number),
         def_relationship(test_persist, enemy)
     ->  p_ok(load_preserves_schema)
@@ -201,7 +204,8 @@ verify_forget_universe :-
         \+ character(test_persist, _),
         \+ belongs_to(test_persist, _, _),
         \+ property(test_persist, _, _, _),
-        \+ relationship(test_persist, _, _, _)
+        \+ relationship(test_persist, _, _, _),
+        \+ is_principal(test_persist, _, _)
     ->  p_ok(forget_universe)
     ;   p_fail(forget_universe, 'quedaron hechos en memoria')
     ).
