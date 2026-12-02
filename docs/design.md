@@ -2,7 +2,7 @@
 
 ## Sistema
 
-Madverse será un motor genérico en SWI-Prolog que permitirá definir, guardar, cargar y consultar distintos 'universos' de personajes organizados en grupos. Cada universo debe tener su propio esquema (propiedades, roles, grupos, tipos de relación) y sus propios datos. El sistema incluirá tres universos de demostración, por ahora se elige One Piece, Nanatsu no Taizai y Jujutsu Kaisen.
+Madverse será un motor genérico en SWI-Prolog que permitirá definir, guardar, cargar y consultar distintos 'universos' de personajes organizados en grupos. Cada universo debe tener su propio esquema (propiedades, roles, grupos, tipos de relación) y sus propios datos. El sistema incluirá tres universos de demostración, por ahora se elige One Piece, Nanatsu no Taizai y Harry Potter.
 
 ## Entidades
 
@@ -38,7 +38,7 @@ Por ahora se definen las siguientes consultas:
 
 1. ¿X pertenece al grupo Y?
 2. ¿Dos personajes comparten el mismo valor en una propiedad?
-3. Total de una propiedad numérica de un grupo (de los universos elegidos Nanatsu tiene los niveles de poder, One Piece tiene las recompensas, en Jujutsu Kaisen tendrán niveles de poder extraidos del fandom y serán una propiedad) (la solución que encuentro es que cuando se elija esta query se listen las propiedades numéricas, si no hay entonces solo sale volver)
+3. Total de una propiedad numérica de un grupo (de los universos elegidos Nanatsu tiene los niveles de poder, One Piece tiene las recompensas) (la solución que encuentro es que cuando se elija esta query se listen las propiedades numéricas, si no hay entonces solo sale volver)
 4. Ranking de personajes por una propiedad numérica (misma solución que arriba)
 5. ¿Cuántos miembros del grupo cumplen una condición?
 6. Consultas sobre relaciones entre personajes.
