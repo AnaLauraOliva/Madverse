@@ -60,6 +60,11 @@ export const api = {
     request<ApiOk>(`/universes/${enc(u)}/schema/property`, { method: 'POST', body: { name, type } }),
   removeProperty: (u: string, name: string) =>
     request<ApiOk>(`/universes/${enc(u)}/schema/property/${enc(name)}`, { method: 'DELETE' }),
+  renameProperty: (u: string, name: string, next: string) =>
+    request<ApiOk>(`/universes/${enc(u)}/schema/property/${enc(name)}/rename`, {
+      method: 'POST',
+      body: { name: next },
+    }),
 
   addRole: (u: string, name: string) =>
     request<ApiOk>(`/universes/${enc(u)}/schema/role`, { method: 'POST', body: { name } }),
@@ -74,21 +79,41 @@ export const api = {
     request<ApiOk>(`/universes/${enc(u)}/schema/role/${enc(role)}/principal/${enc(group)}`, {
       method: 'DELETE',
     }),
+  renameRole: (u: string, name: string, next: string) =>
+    request<ApiOk>(`/universes/${enc(u)}/schema/role/${enc(name)}/rename`, {
+      method: 'POST',
+      body: { name: next },
+    }),
 
   addGroup: (u: string, name: string) =>
     request<ApiOk>(`/universes/${enc(u)}/schema/group`, { method: 'POST', body: { name } }),
   removeGroup: (u: string, name: string) =>
     request<ApiOk>(`/universes/${enc(u)}/schema/group/${enc(name)}`, { method: 'DELETE' }),
+  renameGroup: (u: string, name: string, next: string) =>
+    request<ApiOk>(`/universes/${enc(u)}/schema/group/${enc(name)}/rename`, {
+      method: 'POST',
+      body: { name: next },
+    }),
 
   addRelationshipType: (u: string, name: string) =>
     request<ApiOk>(`/universes/${enc(u)}/schema/relationship_type`, { method: 'POST', body: { name } }),
   removeRelationshipType: (u: string, name: string) =>
     request<ApiOk>(`/universes/${enc(u)}/schema/relationship_type/${enc(name)}`, { method: 'DELETE' }),
+  renameRelationshipType: (u: string, name: string, next: string) =>
+    request<ApiOk>(`/universes/${enc(u)}/schema/relationship_type/${enc(name)}/rename`, {
+      method: 'POST',
+      body: { name: next },
+    }),
 
   addCharacter: (u: string, name: string) =>
     request<ApiOk>(`/universes/${enc(u)}/character`, { method: 'POST', body: { name } }),
   removeCharacter: (u: string, name: string) =>
     request<ApiOk>(`/universes/${enc(u)}/character/${enc(name)}`, { method: 'DELETE' }),
+  renameCharacter: (u: string, name: string, next: string) =>
+    request<ApiOk>(`/universes/${enc(u)}/character/${enc(name)}/rename`, {
+      method: 'POST',
+      body: { name: next },
+    }),
 
   assignGroup: (u: string, c: string, group: string) =>
     request<ApiOk>(`/universes/${enc(u)}/character/${enc(c)}/group`, { method: 'POST', body: { name: group } }),

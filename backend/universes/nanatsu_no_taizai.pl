@@ -41,10 +41,10 @@ character(nanatsu_no_taizai, elizabeth).
 character(nanatsu_no_taizai, zeldris).
 character(nanatsu_no_taizai, mael).
 character(nanatsu_no_taizai, gilthunder).
-character(nanatsu_no_taizai, howser).
 character(nanatsu_no_taizai, griamore).
 character(nanatsu_no_taizai, hawk).
 character(nanatsu_no_taizai, bartra_liones).
+character(nanatsu_no_taizai, howzer).
 belongs_to(nanatsu_no_taizai, escanor, siete_pecados_capitales).
 belongs_to(nanatsu_no_taizai, escanor, caballeros_sagrados_de_liones).
 belongs_to(nanatsu_no_taizai, merlín, siete_pecados_capitales).
@@ -69,10 +69,10 @@ belongs_to(nanatsu_no_taizai, mael, stigma).
 belongs_to(nanatsu_no_taizai, mael, diez_mandamientos).
 belongs_to(nanatsu_no_taizai, gilthunder, caballeros_sagrados_de_liones).
 belongs_to(nanatsu_no_taizai, gilthunder, stigma).
-belongs_to(nanatsu_no_taizai, howser, caballeros_sagrados_de_liones).
 belongs_to(nanatsu_no_taizai, griamore, caballeros_sagrados_de_liones).
 belongs_to(nanatsu_no_taizai, griamore, stigma).
 belongs_to(nanatsu_no_taizai, hawk, stigma).
+belongs_to(nanatsu_no_taizai, howzer, caballeros_sagrados_de_liones).
 has_role(nanatsu_no_taizai, escanor, caballero_sagrado).
 has_role(nanatsu_no_taizai, escanor, cantinero).
 has_role(nanatsu_no_taizai, merlín, mago).
@@ -90,9 +90,9 @@ has_role(nanatsu_no_taizai, escanor, príncipe).
 has_role(nanatsu_no_taizai, elizabeth, reina).
 has_role(nanatsu_no_taizai, zeldris, capitán).
 has_role(nanatsu_no_taizai, zeldris, rey).
-has_role(nanatsu_no_taizai, howser, caballero_sagrado).
 has_role(nanatsu_no_taizai, hawk, limpiador).
 has_role(nanatsu_no_taizai, bartra_liones, rey).
+has_role(nanatsu_no_taizai, howzer, caballero_sagrado).
 property(nanatsu_no_taizai, escanor, raza, humano).
 property(nanatsu_no_taizai, escanor, edad, 40).
 property(nanatsu_no_taizai, escanor, estado, fallecido).
@@ -198,13 +198,6 @@ property(nanatsu_no_taizai, gilthunder, afiliación, reino_de_liones).
 property(nanatsu_no_taizai, gilthunder, rango, diamante).
 property(nanatsu_no_taizai, gilthunder, habilidad, thunderbolt).
 property(nanatsu_no_taizai, gilthunder, nivel_de_poder, 2330).
-property(nanatsu_no_taizai, howser, raza, humano).
-property(nanatsu_no_taizai, howser, edad, 21).
-property(nanatsu_no_taizai, howser, estado, vivo).
-property(nanatsu_no_taizai, howser, afiliación, reino_de_liones).
-property(nanatsu_no_taizai, howser, rango, diamante).
-property(nanatsu_no_taizai, howser, habilidad, tempest).
-property(nanatsu_no_taizai, howser, nivel_de_poder, 2350).
 property(nanatsu_no_taizai, griamore, raza, humano).
 property(nanatsu_no_taizai, griamore, estado, vivo).
 property(nanatsu_no_taizai, griamore, afiliación, reino_de_liones).
@@ -219,6 +212,13 @@ property(nanatsu_no_taizai, hawk, habilidad, transpork).
 property(nanatsu_no_taizai, hawk, nivel_de_poder, 30).
 property(nanatsu_no_taizai, bartra_liones, raza, humano).
 property(nanatsu_no_taizai, bartra_liones, habilidad, vision).
+property(nanatsu_no_taizai, howzer, raza, humano).
+property(nanatsu_no_taizai, howzer, edad, 21).
+property(nanatsu_no_taizai, howzer, estado, vivo).
+property(nanatsu_no_taizai, howzer, afiliación, reino_de_liones).
+property(nanatsu_no_taizai, howzer, rango, diamante).
+property(nanatsu_no_taizai, howzer, habilidad, tempest).
+property(nanatsu_no_taizai, howzer, nivel_de_poder, 2350).
 relationship(nanatsu_no_taizai, interés_amoroso, escanor, merlín).
 relationship(nanatsu_no_taizai, amigo, escanor, meliodas).
 relationship(nanatsu_no_taizai, amigo, escanor, ban).
@@ -242,7 +242,6 @@ relationship(nanatsu_no_taizai, amigo, meliodas, harlequín).
 relationship(nanatsu_no_taizai, amigo, meliodas, diane).
 relationship(nanatsu_no_taizai, amigo, meliodas, gowther).
 relationship(nanatsu_no_taizai, amigo, meliodas, gilthunder).
-relationship(nanatsu_no_taizai, amigo, meliodas, howser).
 relationship(nanatsu_no_taizai, amigo, meliodas, griamore).
 relationship(nanatsu_no_taizai, amigo, ban, harlequín).
 relationship(nanatsu_no_taizai, amigo, ban, diane).
@@ -252,23 +251,19 @@ relationship(nanatsu_no_taizai, cónyuge, harlequín, diane).
 relationship(nanatsu_no_taizai, amigo, harlequín, gowther).
 relationship(nanatsu_no_taizai, amigo, harlequín, elizabeth).
 relationship(nanatsu_no_taizai, amigo, harlequín, gilthunder).
-relationship(nanatsu_no_taizai, amigo, harlequín, howser).
 relationship(nanatsu_no_taizai, amigo, harlequín, griamore).
 relationship(nanatsu_no_taizai, amigo, harlequín, hawk).
 relationship(nanatsu_no_taizai, amigo, diane, gowther).
 relationship(nanatsu_no_taizai, amigo, diane, elizabeth).
 relationship(nanatsu_no_taizai, amigo, diane, gilthunder).
-relationship(nanatsu_no_taizai, amigo, diane, howser).
 relationship(nanatsu_no_taizai, amigo, diane, griamore).
 relationship(nanatsu_no_taizai, amigo, diane, hawk).
 relationship(nanatsu_no_taizai, amigo, gowther, elizabeth).
 relationship(nanatsu_no_taizai, amigo, gowther, gilthunder).
-relationship(nanatsu_no_taizai, amigo, gowther, howser).
 relationship(nanatsu_no_taizai, amigo, gowther, griamore).
 relationship(nanatsu_no_taizai, amigo, gowther, hawk).
 relationship(nanatsu_no_taizai, amigo, elizabeth, mael).
 relationship(nanatsu_no_taizai, amigo, elizabeth, gilthunder).
-relationship(nanatsu_no_taizai, amigo, elizabeth, howser).
 relationship(nanatsu_no_taizai, amigo, elizabeth, griamore).
 relationship(nanatsu_no_taizai, amigo, elizabeth, hawk).
 relationship(nanatsu_no_taizai, enemigo, zeldris, escanor).
@@ -280,7 +275,6 @@ relationship(nanatsu_no_taizai, enemigo, zeldris, gowther).
 relationship(nanatsu_no_taizai, enemigo, zeldris, elizabeth).
 relationship(nanatsu_no_taizai, enemigo, zeldris, mael).
 relationship(nanatsu_no_taizai, enemigo, zeldris, gilthunder).
-relationship(nanatsu_no_taizai, enemigo, zeldris, howser).
 relationship(nanatsu_no_taizai, enemigo, zeldris, griamore).
 relationship(nanatsu_no_taizai, enemigo, zeldris, hawk).
 relationship(nanatsu_no_taizai, enemigo, zeldris, bartra_liones).
@@ -295,14 +289,8 @@ relationship(nanatsu_no_taizai, amigo, mael, zeldris).
 relationship(nanatsu_no_taizai, amigo, gilthunder, escanor).
 relationship(nanatsu_no_taizai, amigo, gilthunder, merlín).
 relationship(nanatsu_no_taizai, amigo, gilthunder, ban).
-relationship(nanatsu_no_taizai, amigo, gilthunder, howser).
 relationship(nanatsu_no_taizai, amigo, gilthunder, griamore).
 relationship(nanatsu_no_taizai, amigo, gilthunder, hawk).
-relationship(nanatsu_no_taizai, amigo, howser, escanor).
-relationship(nanatsu_no_taizai, amigo, howser, merlín).
-relationship(nanatsu_no_taizai, amigo, howser, ban).
-relationship(nanatsu_no_taizai, amigo, howser, griamore).
-relationship(nanatsu_no_taizai, amigo, howser, hawk).
 relationship(nanatsu_no_taizai, amigo, griamore, escanor).
 relationship(nanatsu_no_taizai, amigo, griamore, merlín).
 relationship(nanatsu_no_taizai, amigo, griamore, ban).
@@ -322,7 +310,19 @@ relationship(nanatsu_no_taizai, amigo, bartra_liones, diane).
 relationship(nanatsu_no_taizai, amigo, bartra_liones, gowther).
 relationship(nanatsu_no_taizai, amigo, bartra_liones, mael).
 relationship(nanatsu_no_taizai, amigo, bartra_liones, gilthunder).
-relationship(nanatsu_no_taizai, amigo, bartra_liones, howser).
 relationship(nanatsu_no_taizai, amigo, bartra_liones, griamore).
+relationship(nanatsu_no_taizai, amigo, howzer, escanor).
+relationship(nanatsu_no_taizai, amigo, howzer, merlín).
+relationship(nanatsu_no_taizai, amigo, howzer, ban).
+relationship(nanatsu_no_taizai, amigo, howzer, griamore).
+relationship(nanatsu_no_taizai, amigo, howzer, hawk).
+relationship(nanatsu_no_taizai, amigo, meliodas, howzer).
+relationship(nanatsu_no_taizai, amigo, harlequín, howzer).
+relationship(nanatsu_no_taizai, amigo, diane, howzer).
+relationship(nanatsu_no_taizai, amigo, gowther, howzer).
+relationship(nanatsu_no_taizai, amigo, elizabeth, howzer).
+relationship(nanatsu_no_taizai, enemigo, zeldris, howzer).
+relationship(nanatsu_no_taizai, amigo, gilthunder, howzer).
+relationship(nanatsu_no_taizai, amigo, bartra_liones, howzer).
 is_principal(nanatsu_no_taizai, capitán, siete_pecados_capitales).
 is_principal(nanatsu_no_taizai, caballero_sagrado, caballeros_sagrados_de_liones).

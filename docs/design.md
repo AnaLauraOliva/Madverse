@@ -49,10 +49,14 @@ Por ahora se definen las siguientes consultas:
 - Las propiedades son de un solo tipo
 - Las relaciones son simétricas
 - Un personaje puede pertenecer a varios grupos
-- Por ahora solo se puede agregar
+- En este momento se puede agregar, eliminar y modificar
 - Todo el código estará en inglés y se usará snake_case, sin embargo, las descripciones y documentación estarán en español.
 - Los nombres se normalizan a minúsculas con guiones bajos.
 - Cada universo es un archivo nombre.pl en una carpeta universos.
 - Cargar un universo ya en memoria reemplaza (con confirmación)
 - El universo es el primer argumento
 - Las propiedades se guardan como hechos independientes
+
+## Modificar
+
+Se debe poder cambiar el nombre de un personaje, el nombre de un grupo, el nombre de una propiedad (no tiene sentido permitir cambiar el tipo), el nombre de un rol, el nombre del tipo de relación.

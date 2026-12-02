@@ -117,6 +117,7 @@ main_menu :-
     writeln(' 8.  Ver el esquema del universo activo'),
     writeln(' 9.  Eliminar datos o elementos del esquema del universo activo.'),
     writeln(' 10. Eliminar un universo (memoria y/o archivo)'),
+    writeln(' 11. Modificar el esquema'),
     writeln(' 0. Salir'),
     read_option(Op),
     (   Op =:= 0
@@ -135,6 +136,7 @@ main_action(7) :- !, assurance(with_active(queries_menu)).
 main_action(8) :- !, assurance(with_active(show_schema)).
 main_action(9) :- !, assurance(with_active(delete_menu)).
 main_action(10):- !, assurance(delete_universe_menu).
+main_action(11):- !, assurance(with_active(modify_menu)).
 main_action(_) :- warning('Opción no válida').
 
 create_universe_menu :-
@@ -251,15 +253,16 @@ show_schema(U) :-
 characters_menu(U) :-
     nl,
     format("--- PERSONAJES de '~w' ---~n", [U]),
-    writeln(' 1. Agregar un personaje'),
-    writeln(' 2. Asignar un personaje a un grupo'),
-    writeln(' 3. Asignar un rol a un personaje'),
-    writeln(' 4. Agregar un valor de propiedad a un personaje'),
-    writeln(' 5. Borrar los valores de una propiedad de un personaje'),
-    writeln(' 6. Registrar una relación o conflicto entre dos personajes'),
-    writeln(' 7. Eliminar un personaje'),
-    writeln(' 8. Ver la ficha de un personaje'),
-    writeln(' 9. Listar los personajes'),
+    writeln(' 1.  Agregar un personaje'),
+    writeln(' 2.  Asignar un personaje a un grupo'),
+    writeln(' 3.  Asignar un rol a un personaje'),
+    writeln(' 4.  Agregar un valor de propiedad a un personaje'),
+    writeln(' 5.  Borrar los valores de una propiedad de un personaje'),
+    writeln(' 6.  Registrar una relación o conflicto entre dos personajes'),
+    writeln(' 7.  Eliminar un personaje'),
+    writeln(' 8.  Renombrar personaje'),
+    writeln(' 9.  Ver la ficha de un personaje'),
+    writeln(' 10. Listar los personajes'),
     writeln(' 0. Volver'),
     read_option(Op),
     (   Op =:= 0
@@ -274,9 +277,18 @@ characters_action(4, U) :- !, assurance(add_property_value_menu(U)).
 characters_action(5, U) :- !, assurance(remove_property_values_menu(U)).
 characters_action(6, U) :- !, assurance(register_relationship_menu(U)).
 characters_action(7, U) :- !, assurance(remove_character_menu(U)).
-characters_action(8, U) :- !, assurance(sheet_menu(U)).
-characters_action(9, U) :- !, assurance(list_menu(U)).
+characters_action(8, U) :- !, assurance(rename_character_menu(U)).
+characters_action(9, U) :- !, assurance(sheet_menu(U)).
+characters_action(10, U) :- !, assurance(list_menu(U)).
 characters_action(_, _) :- warning('Opción no válida.').
+
+rename_character_menu(U) :-
+    list_menu(U),
+    read_id('Personaje a renombrar', Old),
+    require_character(U, Old),
+    read_id('Nuevo nombre', New),
+    modify_character_name(U, Old, New),
+    format("Personaje renombrado: ~w -> ~w~n", [Old, New]).
 
 add_character_menu(U) :-
     read_id('Nombre del personaje', C),
@@ -641,3 +653,60 @@ delete_universe_interactive(U, Disk) :-
         )
     ;   true
     ).
+
+modify_menu(U):-
+    nl,
+    format("--- MODIFICAR ESQUEMA de '~w' ---~n", [U]),
+    writeln('1.  Renombrar una propiedad'),
+    writeln('2.  Renombrar un rol'),
+    writeln('3.  Renombrar un grupo'),
+    writeln('4.  Renombrar un tipo de relación'),
+    writeln('0.  Volver'),
+    read_option(Op),
+    (   Op =:= 0
+    -> true
+    ;  modify_action(Op, U),
+       modify_menu(U)
+    ).
+
+modify_action(1, U) :- assurance(rename_property_menu(U)).
+modify_action(2, U) :- assurance(rename_role_menu(U)).
+modify_action(3, U) :- assurance(rename_group_menu(U)).
+modify_action(4, U) :- assurance(rename_relationship_type_menu(U)).
+modify_action(_, _):- warning('Opción no válida.').
+
+rename_property_menu(U):-
+    findall(N, def_property(U, N, _), Ns),
+    show_list('Propiedades definidas', Ns),
+    read_id('Propiedad a renombrar', Old),
+    require_property(U, Old, _),
+    read_id('Nuevo nombre', New),
+    modify_property_name(U, Old, New),
+    format("Propiedad renombrada: ~w -> ~w~n", [Old, New]).
+
+rename_role_menu(U):-
+    roles(U, Ns),
+    show_list('Roles definidos', Ns),
+    read_id('Rol a renombrar', Old),
+    require_role(U, Old),
+    read_id('Nuevo nombre', New),
+    modify_role_name(U, Old, New),
+    format("Rol renombrado: ~w -> ~w~n", [Old, New]).
+
+rename_group_menu(U):-
+    groups(U, Ns),
+    show_list('Grupos definidos', Ns),
+    read_id('Grupo a renombrar', Old),
+    require_group(U, Old),
+    read_id('Nuevo nombre', New),
+    modify_group_name(U, Old, New),
+    format("Grupo renombrado: ~w -> ~w~n", [Old, New]).
+
+rename_relationship_type_menu(U):-
+    findall(N, def_relationship(U, N), Ns),
+    show_list('Tipos de relaciones definidos', Ns),
+    read_id('Tipo de relación a renombrar', Old),
+    require_relationship(U, Old),
+    read_id('Nuevo nombre', New),
+    modify_relationship_type_name(U, Old, New),
+    format("Tipo de relación renombrado: ~w -> ~w~n", [Old, New]).

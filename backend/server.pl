@@ -335,6 +335,24 @@ remove_property_handler(_Request, Name, Property) :-
     attempt(remove_property(U, P), Result),
     reply_result(Result).
 
+% Renombrado genérico: el cuerpo trae el nombre nuevo en `name`.
+rename_handler(Request, Name, RawOld, Predicate) :-
+    normalize_name(Name, U),
+    normalize_name(RawOld, Old),
+    http_read_json_dict(Request, Body),
+    body_atom(Body, name, New),
+    (   New == ''
+    ->  reply_error('El nombre nuevo no puede estar vacío.')
+    ;   attempt(call(Predicate, U, Old, New), Result),
+        (   Result == ok
+        ->  reply_json_dict(_{ok: true, name: New})
+        ;   reply_result(Result)
+        )
+    ).
+
+rename_property_handler(Request, Name, Property) :-
+    rename_handler(Request, Name, Property, modify_property_name).
+
 add_role_handler(Request, Name) :-
     normalize_name(Name, U),
     http_read_json_dict(Request, Body),
@@ -363,6 +381,9 @@ unmark_principal_handler(_Request, Name, Role, Group) :-
     attempt(remove_is_principal(U, R, G), Result),
     reply_result(Result).
 
+rename_role_handler(Request, Name, Role) :-
+    rename_handler(Request, Name, Role, modify_role_name).
+
 remove_role_handler(_Request, Name, Role) :-
     normalize_name(Name, U),
     normalize_name(Role, R),
@@ -385,6 +406,9 @@ remove_group_handler(_Request, Name, Group) :-
     attempt(remove_group(U, G), Result),
     reply_result(Result).
 
+rename_group_handler(Request, Name, Group) :-
+    rename_handler(Request, Name, Group, modify_group_name).
+
 add_relationship_type_handler(Request, Name) :-
     normalize_name(Name, U),
     http_read_json_dict(Request, Body),
@@ -400,6 +424,9 @@ remove_relationship_type_handler(_Request, Name, Type) :-
     normalize_name(Type, T),
     attempt(remove_relationship_type(U, T), Result),
     reply_result(Result).
+
+rename_relationship_type_handler(Request, Name, Type) :-
+    rename_handler(Request, Name, Type, modify_relationship_type_name).
 
 add_character_handler(Request, Name) :-
     normalize_name(Name, U),
@@ -419,6 +446,9 @@ remove_character_handler(_Request, Name, Character) :-
     normalize_name(Character, C),
     attempt(remove_character(U, C), Result),
     reply_result(Result).
+
+rename_character_handler(Request, Name, Character) :-
+    rename_handler(Request, Name, Character, modify_character_name).
 
 assign_group_handler(Request, Name, Character) :-
     normalize_name(Name, U),
@@ -611,6 +641,9 @@ api_route(post, [Name, schema, property], Request) :- !, add_property_handler(Re
 api_route(delete, [Name, schema, property, Property], Request) :-
     !,
     remove_property_handler(Request, Name, Property).
+api_route(post, [Name, schema, property, Property, rename], Request) :-
+    !,
+    rename_property_handler(Request, Name, Property).
 
 api_route(post, [Name, schema, role], Request) :- !, add_role_handler(Request, Name).
 api_route(delete, [Name, schema, role, Role], Request) :- !, remove_role_handler(Request, Name, Role).
@@ -620,11 +653,17 @@ api_route(post, [Name, schema, role, Role, principal], Request) :-
 api_route(delete, [Name, schema, role, Role, principal, Group], Request) :-
     !,
     unmark_principal_handler(Request, Name, Role, Group).
+api_route(post, [Name, schema, role, Role, rename], Request) :-
+    !,
+    rename_role_handler(Request, Name, Role).
 
 api_route(post, [Name, schema, group], Request) :- !, add_group_handler(Request, Name).
 api_route(delete, [Name, schema, group, Group], Request) :-
     !,
     remove_group_handler(Request, Name, Group).
+api_route(post, [Name, schema, group, Group, rename], Request) :-
+    !,
+    rename_group_handler(Request, Name, Group).
 
 api_route(post, [Name, schema, relationship_type], Request) :-
     !,
@@ -632,11 +671,17 @@ api_route(post, [Name, schema, relationship_type], Request) :-
 api_route(delete, [Name, schema, relationship_type, Type], Request) :-
     !,
     remove_relationship_type_handler(Request, Name, Type).
+api_route(post, [Name, schema, relationship_type, Type, rename], Request) :-
+    !,
+    rename_relationship_type_handler(Request, Name, Type).
 
 api_route(post, [Name, character], Request) :- !, add_character_handler(Request, Name).
 api_route(delete, [Name, character, Character], Request) :-
     !,
     remove_character_handler(Request, Name, Character).
+api_route(post, [Name, character, Character, rename], Request) :-
+    !,
+    rename_character_handler(Request, Name, Character).
 
 api_route(post, [Name, character, Character, group], Request) :-
     !,

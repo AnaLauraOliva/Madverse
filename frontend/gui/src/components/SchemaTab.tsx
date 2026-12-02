@@ -6,6 +6,7 @@ import {
   Button,
   Empty,
   Field,
+  IconPencil,
   IconPlus,
   IconStar,
   IconX,
@@ -17,14 +18,18 @@ import {
 export interface SchemaActions {
   addProperty: (name: string, type: PropertyType) => Promise<boolean>
   removeProperty: (name: string) => void
+  renameProperty: (name: string, next: string) => Promise<boolean>
   addRole: (name: string) => Promise<boolean>
   removeRole: (name: string) => void
+  renameRole: (name: string, next: string) => Promise<boolean>
   markPrincipal: (role: string, group: string) => Promise<boolean>
   unmarkPrincipal: (role: string, group: string) => void
   addGroup: (name: string) => Promise<boolean>
   removeGroup: (name: string) => void
+  renameGroup: (name: string, next: string) => Promise<boolean>
   addRelationshipType: (name: string) => Promise<boolean>
   removeRelationshipType: (name: string) => void
+  renameRelationshipType: (name: string, next: string) => Promise<boolean>
 }
 
 export default function SchemaTab({
@@ -60,7 +65,7 @@ export default function SchemaTab({
     event.preventDefault()
     if (!principalRole || !principalGroup) return
     if (await actions.markPrincipal(principalRole, principalGroup)) {
-      setPrincipalRole('')
+      // Se conserva el rol para poder marcarlo como principal en otros grupos.
       setPrincipalGroup('')
     }
   }
@@ -75,6 +80,13 @@ export default function SchemaTab({
     event.preventDefault()
     if (!relationshipName.trim()) return
     if (await actions.addRelationshipType(relationshipName.trim())) setRelationshipName('')
+  }
+
+  const promptRename = (label: string, current: string, action: (next: string) => void) => {
+    const next = window.prompt(`Nuevo nombre para ${label}:`, current)
+    const clean = next?.trim()
+    if (!clean || clean === current) return
+    void action(clean)
   }
 
   const principalRoles = state.roles.filter((role) => role.principalGroups.length > 0)
@@ -98,6 +110,14 @@ export default function SchemaTab({
                   <Badge tone={property.type === 'number' ? 'cyan' : 'amber'}>
                     {property.type === 'number' ? 'número' : 'texto'}
                   </Badge>
+                  <button
+                    type="button"
+                    onClick={() => promptRename(`la propiedad "${pretty(property.name)}"`, property.name, (next) => actions.renameProperty(property.name, next))}
+                    aria-label={`Renombrar ${pretty(property.name)}`}
+                    className="rounded p-1 text-slate-600 transition hover:bg-cyan-400/10 hover:text-cyan-300"
+                  >
+                    <IconPencil className="h-3.5 w-3.5" />
+                  </button>
                   <button
                     type="button"
                     onClick={() => {
@@ -146,19 +166,28 @@ export default function SchemaTab({
             <Empty>Sin roles todavía.</Empty>
           ) : (
             state.roles.map((role) => (
-              <Badge
-                key={role.name}
-                tone={role.principalGroups.length > 0 ? 'amber' : 'magenta'}
-                onRemove={() => {
-                  if (window.confirm(`¿Eliminar el rol "${pretty(role.name)}" y sus asignaciones?`)) {
-                    actions.removeRole(role.name)
-                  }
-                }}
-                removeLabel={`Eliminar ${pretty(role.name)}`}
-              >
-                {role.principalGroups.length > 0 && <IconStar className="h-3 w-3 shrink-0" />}
-                {pretty(role.name)}
-              </Badge>
+              <span key={role.name} className="inline-flex items-center gap-1">
+                <Badge
+                  tone={role.principalGroups.length > 0 ? 'amber' : 'magenta'}
+                  onRemove={() => {
+                    if (window.confirm(`¿Eliminar el rol "${pretty(role.name)}" y sus asignaciones?`)) {
+                      actions.removeRole(role.name)
+                    }
+                  }}
+                  removeLabel={`Eliminar ${pretty(role.name)}`}
+                >
+                  {role.principalGroups.length > 0 && <IconStar className="h-3 w-3 shrink-0" />}
+                  {pretty(role.name)}
+                </Badge>
+                <button
+                  type="button"
+                  onClick={() => promptRename(`el rol "${pretty(role.name)}"`, role.name, (next) => actions.renameRole(role.name, next))}
+                  aria-label={`Renombrar ${pretty(role.name)}`}
+                  className="rounded p-1 text-slate-600 transition hover:bg-fuchsia-400/10 hover:text-fuchsia-300"
+                >
+                  <IconPencil className="h-3 w-3" />
+                </button>
+              </span>
             ))
           )}
         </div>
@@ -259,18 +288,27 @@ export default function SchemaTab({
             <Empty>Sin grupos todavía.</Empty>
           ) : (
             state.groups.map((group) => (
-              <Badge
-                key={group.name}
-                tone="cyan"
-                onRemove={() => {
-                  if (window.confirm(`¿Eliminar el grupo "${pretty(group.name)}" y sus pertenencias?`)) {
-                    actions.removeGroup(group.name)
-                  }
-                }}
-                removeLabel={`Eliminar ${pretty(group.name)}`}
-              >
-                {pretty(group.name)}
-              </Badge>
+              <span key={group.name} className="inline-flex items-center gap-1">
+                <Badge
+                  tone="cyan"
+                  onRemove={() => {
+                    if (window.confirm(`¿Eliminar el grupo "${pretty(group.name)}" y sus pertenencias?`)) {
+                      actions.removeGroup(group.name)
+                    }
+                  }}
+                  removeLabel={`Eliminar ${pretty(group.name)}`}
+                >
+                  {pretty(group.name)}
+                </Badge>
+                <button
+                  type="button"
+                  onClick={() => promptRename(`el grupo "${pretty(group.name)}"`, group.name, (next) => actions.renameGroup(group.name, next))}
+                  aria-label={`Renombrar ${pretty(group.name)}`}
+                  className="rounded p-1 text-slate-600 transition hover:bg-cyan-400/10 hover:text-cyan-300"
+                >
+                  <IconPencil className="h-3 w-3" />
+                </button>
+              </span>
             ))
           )}
         </div>
@@ -295,18 +333,27 @@ export default function SchemaTab({
             <Empty>Sin tipos de relación todavía.</Empty>
           ) : (
             state.relationshipTypes.map((type) => (
-              <Badge
-                key={type.name}
-                tone="lime"
-                onRemove={() => {
-                  if (window.confirm(`¿Eliminar el tipo "${pretty(type.name)}" y sus relaciones?`)) {
-                    actions.removeRelationshipType(type.name)
-                  }
-                }}
-                removeLabel={`Eliminar ${pretty(type.name)}`}
-              >
-                {pretty(type.name)}
-              </Badge>
+              <span key={type.name} className="inline-flex items-center gap-1">
+                <Badge
+                  tone="lime"
+                  onRemove={() => {
+                    if (window.confirm(`¿Eliminar el tipo "${pretty(type.name)}" y sus relaciones?`)) {
+                      actions.removeRelationshipType(type.name)
+                    }
+                  }}
+                  removeLabel={`Eliminar ${pretty(type.name)}`}
+                >
+                  {pretty(type.name)}
+                </Badge>
+                <button
+                  type="button"
+                  onClick={() => promptRename(`el tipo "${pretty(type.name)}"`, type.name, (next) => actions.renameRelationshipType(type.name, next))}
+                  aria-label={`Renombrar ${pretty(type.name)}`}
+                  className="rounded p-1 text-slate-600 transition hover:bg-lime-400/10 hover:text-lime-300"
+                >
+                  <IconPencil className="h-3 w-3" />
+                </button>
+              </span>
             ))
           )}
         </div>

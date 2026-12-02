@@ -272,6 +272,108 @@ verify_register_relationship_undefined :-
     ).
 
 
+verify_mainity_multiple_groups :-
+    setup_universe,
+    define_mainity(test_uni, cap, g2),
+    (   is_principal(test_uni, cap, g1),
+        is_principal(test_uni, cap, g2)
+    ->  m_ok(mainity_multiple_groups)
+    ;   m_fail(mainity_multiple_groups, 'el rol no quedó principal en ambos grupos')
+    ).
+
+verify_modify_character_cascade :-
+    setup_universe,
+    assign_group(test_uni, alice, g1),
+    assign_role(test_uni, alice, cap),
+    add_property_value(test_uni, alice, power, 100),
+    register_relationship(test_uni, enemy, alice, bob),
+    modify_character_name(test_uni, alice, alicia),
+    (   character(test_uni, alicia),
+        \+ character(test_uni, alice),
+        belongs_to(test_uni, alicia, g1),
+        has_role(test_uni, alicia, cap),
+        property(test_uni, alicia, power, 100),
+        relationship(test_uni, enemy, alicia, bob),
+        \+ belongs_to(test_uni, alice, _),
+        \+ has_role(test_uni, alice, _),
+        \+ property(test_uni, alice, _, _)
+    ->  m_ok(modify_character_cascade)
+    ;   m_fail(modify_character_cascade, 'no se renombró el personaje en cascada')
+    ).
+
+verify_modify_character_relationship_both_sides :-
+    setup_universe,
+    register_relationship(test_uni, enemy, alice, bob),
+    register_relationship(test_uni, ally, bob, carol),
+    modify_character_name(test_uni, bob, bobby),
+    (   relationship(test_uni, enemy, alice, bobby),
+        relationship(test_uni, ally, bobby, carol),
+        \+ relationship(test_uni, _, _, bob),
+        \+ relationship(test_uni, _, bob, _)
+    ->  m_ok(modify_character_relationship_both_sides)
+    ;   m_fail(modify_character_relationship_both_sides, 'las relaciones no se actualizaron en ambos lados')
+    ).
+
+verify_modify_character_duplicate :-
+    setup_universe,
+    (   must_fail_ops(modify_character_name(test_uni, alice, bob)),
+        character(test_uni, alice)
+    ->  m_ok(modify_character_duplicate)
+    ;   m_fail(modify_character_duplicate, 'debería fallar al renombrar a uno existente')
+    ).
+
+verify_modify_property_cascade :-
+    setup_universe,
+    add_property_value(test_uni, alice, power, 100),
+    modify_property_name(test_uni, power, fuerza),
+    (   def_property(test_uni, fuerza, number),
+        property(test_uni, alice, fuerza, 100),
+        \+ def_property(test_uni, power, _),
+        \+ property(test_uni, _, power, _)
+    ->  m_ok(modify_property_cascade)
+    ;   m_fail(modify_property_cascade, 'no se renombró la propiedad en cascada')
+    ).
+
+verify_modify_group_cascade :-
+    setup_universe,
+    assign_group(test_uni, alice, g1),
+    modify_group_name(test_uni, g1, guild),
+    (   def_group(test_uni, guild),
+        belongs_to(test_uni, alice, guild),
+        is_principal(test_uni, cap, guild),
+        \+ def_group(test_uni, g1),
+        \+ belongs_to(test_uni, _, g1),
+        \+ is_principal(test_uni, _, g1)
+    ->  m_ok(modify_group_cascade)
+    ;   m_fail(modify_group_cascade, 'no se renombró el grupo en cascada')
+    ).
+
+verify_modify_role_cascade :-
+    setup_universe,
+    assign_role(test_uni, alice, cap),
+    modify_role_name(test_uni, cap, capitan),
+    (   def_role(test_uni, capitan),
+        has_role(test_uni, alice, capitan),
+        is_principal(test_uni, capitan, g1),
+        \+ def_role(test_uni, cap),
+        \+ has_role(test_uni, _, cap),
+        \+ is_principal(test_uni, cap, _)
+    ->  m_ok(modify_role_cascade)
+    ;   m_fail(modify_role_cascade, 'no se renombró el rol en cascada')
+    ).
+
+verify_modify_relationship_type_cascade :-
+    setup_universe,
+    register_relationship(test_uni, enemy, alice, bob),
+    modify_relationship_type_name(test_uni, enemy, rival),
+    (   def_relationship(test_uni, rival),
+        relationship(test_uni, rival, alice, bob),
+        \+ def_relationship(test_uni, enemy),
+        \+ relationship(test_uni, enemy, _, _)
+    ->  m_ok(modify_relationship_type_cascade)
+    ;   m_fail(modify_relationship_type_cascade, 'no se renombró el tipo de relación en cascada')
+    ).
+
 verify_remove_character_cascade :-
     % Preparar: alice con grupo, rol, propiedad y relación
     setup_universe,
@@ -335,12 +437,20 @@ run_motor_ops_tests :-
                                verify_register_relationship_duplicate,
                                verify_register_relationship_duplicate_reverse,
                                verify_register_relationship_undefined,
+                               verify_mainity_multiple_groups,
+                               verify_modify_character_cascade,
+                               verify_modify_character_relationship_both_sides,
+                               verify_modify_character_duplicate,
+                               verify_modify_property_cascade,
+                               verify_modify_group_cascade,
+                               verify_modify_role_cascade,
+                               verify_modify_relationship_type_cascade,
                                verify_remove_character_cascade ]),
               call(Nombre) ),
             Pasados),
     length(Pasados, NPasados),
-    (   NPasados =:= 36
-    ->  format("~nResultado: ~w/36 tests pasaron.~n", [NPasados])
-    ;   format("~nResultado: ~w/36 tests pasaron.~n", [NPasados]),
+    (   NPasados =:= 44
+    ->  format("~nResultado: ~w/44 tests pasaron.~n", [NPasados])
+    ;   format("~nResultado: ~w/44 tests pasaron.~n", [NPasados]),
         fail
     ).

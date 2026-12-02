@@ -264,6 +264,15 @@ export function IconPlus({ className = 'h-4 w-4' }: { className?: string }) {
   )
 }
 
+export function IconPencil({ className = 'h-4 w-4' }: { className?: string }) {
+  return (
+    <svg viewBox="0 0 20 20" fill="none" stroke="currentColor" strokeWidth="1.7" className={className} aria-hidden>
+      <path d="M13.2 3.3a1.6 1.6 0 012.3 0l1.2 1.2a1.6 1.6 0 010 2.3l-8.9 8.9-4.1 1 1-4.1 8.5-9.3z" strokeLinecap="round" strokeLinejoin="round" />
+      <path d="M11.8 4.8l3.4 3.4" strokeLinecap="round" />
+    </svg>
+  )
+}
+
 export function IconTrash({ className = 'h-4 w-4' }: { className?: string }) {
   return (
     <svg viewBox="0 0 20 20" fill="none" stroke="currentColor" strokeWidth="1.6" className={className} aria-hidden>

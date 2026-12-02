@@ -159,6 +159,17 @@ export default function App() {
     removeRole: (name: string) => {
       void withActive((universe) => api.removeRole(universe, name), 'Rol eliminado.')
     },
+    renameProperty: (name: string, next: string) =>
+      withActive((universe) => api.renameProperty(universe, name, next), 'Propiedad renombrada.'),
+    renameRole: (name: string, next: string) =>
+      withActive((universe) => api.renameRole(universe, name, next), 'Rol renombrado.'),
+    renameGroup: (name: string, next: string) =>
+      withActive((universe) => api.renameGroup(universe, name, next), 'Grupo renombrado.'),
+    renameRelationshipType: (name: string, next: string) =>
+      withActive(
+        (universe) => api.renameRelationshipType(universe, name, next),
+        'Tipo de relación renombrado.',
+      ),
     markPrincipal: (role: string, group: string) =>
       withActive(
         (universe) => api.markPrincipal(universe, role, group),
@@ -200,6 +211,19 @@ export default function App() {
     },
     removeCharacter: (name: string) => {
       void withActive((universe) => api.removeCharacter(universe, name), 'Personaje eliminado.')
+    },
+    renameCharacter: async (name: string, next: string) => {
+      if (!state) return false
+      let renamed = ''
+      const ok = await run(
+        async () => {
+          const response = await api.renameCharacter(state.name, name, next)
+          renamed = response.name ?? ''
+        },
+        { success: 'Personaje renombrado.', mutates: true },
+      )
+      if (ok) setSelected(renamed || name)
+      return ok
     },
     assignGroup: (character: string, group: string) =>
       withActive((universe) => api.assignGroup(universe, character, group), 'Grupo asignado.'),

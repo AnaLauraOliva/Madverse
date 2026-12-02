@@ -6,6 +6,7 @@ import {
   Button,
   Empty,
   Field,
+  IconPencil,
   IconPlus,
   IconSearch,
   IconStar,
@@ -18,6 +19,7 @@ import {
 export interface CharacterActions {
   addCharacter: (name: string) => Promise<boolean>
   removeCharacter: (name: string) => void
+  renameCharacter: (name: string, next: string) => Promise<boolean>
   assignGroup: (character: string, group: string) => Promise<boolean>
   unassignGroup: (character: string, group: string) => void
   assignRole: (character: string, role: string) => Promise<boolean>
@@ -109,6 +111,14 @@ export default function CharactersTab({ state, selected, onSelect, actions, busy
     if (await actions.addCharacter(newCharacter.trim())) setNewCharacter('')
   }
 
+  const renameCharacter = () => {
+    if (!character) return
+    const next = window.prompt(`Nuevo nombre para "${pretty(character.name)}":`, character.name)
+    const clean = next?.trim()
+    if (!clean || clean === character.name) return
+    void actions.renameCharacter(character.name, clean)
+  }
+
   const submitGroup = async (event: FormEvent) => {
     event.preventDefault()
     if (!character || !groupChoice) return
@@ -186,18 +196,24 @@ export default function CharactersTab({ state, selected, onSelect, actions, busy
         accent="magenta"
         action={
           character && (
-            <Button
-              tone="magenta"
-              size="sm"
-              disabled={busy}
-              onClick={() => {
-                if (window.confirm(`¿Eliminar a "${pretty(character.name)}" con todos sus datos?`)) {
-                  actions.removeCharacter(character.name)
-                }
-              }}
-            >
-              Eliminar
-            </Button>
+            <div className="flex items-center gap-2">
+              <Button tone="cyan" size="sm" disabled={busy} onClick={renameCharacter}>
+                <IconPencil className="h-3.5 w-3.5" />
+                Renombrar
+              </Button>
+              <Button
+                tone="magenta"
+                size="sm"
+                disabled={busy}
+                onClick={() => {
+                  if (window.confirm(`¿Eliminar a "${pretty(character.name)}" con todos sus datos?`)) {
+                    actions.removeCharacter(character.name)
+                  }
+                }}
+              >
+                Eliminar
+              </Button>
+            </div>
           )
         }
       >

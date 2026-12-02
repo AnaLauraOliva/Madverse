@@ -259,3 +259,65 @@ discard_universe(U):-
     ->  retractall(active_universe(_))
     ; true
     ).
+
+% Modificaciones
+% Para modificar se borra el anterior y se reemplaza con el nuevo, además se debe modificar en cascada para que no hayan dependencias huérfanas
+
+% Character está en character, belongs_to, relationship, has_role
+modify_character_name(U, Old, New):-
+    require_character(U, Old),
+    (   character(U, New)
+    ->  warning('Ya existe un personaje con ese nombre.'), fail
+    ;   retract(character(U, Old)),
+        assertz(character(U, New)),
+        forall(retract(belongs_to(U, Old, G)), assertz(belongs_to(U, New, G))),
+        forall(retract(has_role(U, Old, R)), assertz(has_role(U, New, R))),
+        forall(retract(property(U, Old, P, V)), assertz(property(U, New, P, V))),
+        forall(retract(relationship(U, Type, Old, B)), assertz(relationship(U, Type, New, B))),
+        forall(retract(relationship(U, Type, A, Old)), assertz(relationship(U, Type, A, New)))
+    ).
+
+% Modificar el nombre de una propiedad
+modify_property_name(U, Old, New):-
+    require_property(U, Old, _),
+    (   def_property(U, New, _)
+    ->  warning('Ya existe una propiedad con ese nombre.'), fail
+    ;   retract(def_property(U, Old, T)),
+        assertz(def_property(U, New, T)),
+        forall(retract(property(U, C, Old, V)),
+               assertz(property(U, C, New, V)))
+    ).
+% Modificar el nombre de un grupo
+modify_group_name(U, Old, New):-
+    require_group(U, Old),
+    (   def_group(U, New)
+    ->  warning('Ya existe un grupo con ese nombre.'), fail
+    ;   retract(def_group(U, Old)),
+        assertz(def_group(U, New)),
+        forall(retract(belongs_to(U, C, Old)),
+               assertz(belongs_to(U, C, New))),
+        forall(retract(is_principal(U, R, Old)),
+               assertz(is_principal(U, R, New)))
+    ).
+% Modificar el nombre de un rol
+modify_role_name(U, Old, New):-
+    require_role(U, Old),
+    (   def_role(U, New)
+    ->  warning('Ya existe un rol con ese nombre.'), fail
+    ;   retract(def_role(U, Old)),
+        assertz(def_role(U, New)),
+        forall(retract(has_role(U, C, Old)),
+               assertz(has_role(U, C, New))),
+        forall(retract(is_principal(U, Old, G)),
+               assertz(is_principal(U, New, G)))
+    ).
+% Modificar el nombre de tipo de relación
+modify_relationship_type_name(U, Old, New):-
+    require_relationship(U, Old),
+    (   def_relationship(U, New)
+    ->  warning('Ya existe un tipo de relación con ese nombre.'), fail
+    ;   retract(def_relationship(U, Old)),
+        assertz(def_relationship(U, New)),
+        forall(retract(relationship(U, Old, A, B)),
+               assertz(relationship(U, New, A, B)))
+    ).
